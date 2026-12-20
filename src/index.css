@@ -1,0 +1,53 @@
+@import "@arcgis/core/assets/esri/themes/light/main.css";
+@import "@measured/puck/puck.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+}
+
+/* Clean ArcGIS view overrides */
+.esri-view .esri-view-surface--touch-none:focus::after,
+.esri-view .esri-view-surface:focus::after {
+  outline: none !important;
+}
+
+.esri-ui-corner .esri-component {
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+  border-radius: 6px;
+}
+
+/* Crisp ArcGIS Swipe divider matching Data Nordeste Comparativo */
+.esri-swipe__divider {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  box-shadow: 0 0 0 1px rgba(100, 116, 139, 0.45) !important;
+}
+
+.esri-swipe__handle {
+  background-color: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 4px !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16) !important;
+  color: #475569 !important;
+}
+
+/* Dynamic responsive grid tracks driven by the Dashboard Visual Editor */
+@media (min-width: 1280px) {
+  .dash-desktop-grid {
+    grid-template-columns: var(--dash-cols) !important;
+  }
+  .dash-drawer {
+    width: var(--drawer-w) !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  .dash-compare-grid {
+    grid-template-columns: var(--dash-cmp-cols) !important;
+  }
+}

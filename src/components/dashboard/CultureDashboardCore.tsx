@@ -1,0 +1,1142 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  ArrowLeft,
+  ChevronRight,
+  ChevronLeft,
+  DollarSign,
+  Percent,
+  Scale,
+  Tractor,
+  Pencil,
+} from 'lucide-react';
+import { useSiteContent } from '../../context/ContentContext';
+import { CropProductionMap, type MapColorPaletteId } from '../maps/CropProductionMap';
+import { RankingBarChart } from '../charts/RankingBarChart';
+import type { AreaOfInterest, CropItem } from '../../types/pam';
+import { formatCompactBRL, formatNumber, formatPercent } from '../../utils/formatters';
+import { generateCropPalette } from '../../utils/colorPalette';
+
+export type DashboardTab = 'visao-geral' | 'por-estado' | 'comparativo';
+export type CompareArea = 'nacional' | AreaOfInterest;
+
+export type DashboardColumnOrder =
+  | 'kpis-map-charts'
+  | 'map-kpis-charts'
+  | 'charts-map-kpis'
+  | 'kpis-charts-map';
+
+export interface DashboardHeaderConfig {
+  useCropColor?: boolean;
+  logoUrl?: string;
+  logoText?: string;
+  accentColor?: string;
+  headerHeightPx?: number;
+  titleSize?: number;
+  tabLabelOverview?: string;
+  tabLabelByState?: string;
+  tabLabelCompare?: string;
+  showTabOverview?: boolean;
+  showTabByState?: boolean;
+  showTabCompare?: boolean;
+}
+
+export interface DashboardLayoutConfig {
+  columnOrder?: DashboardColumnOrder;
+  leftColWidthPct?: number;
+  rightColWidthPct?: number;
+  columnGapPx?: number;
+  kpiGapPx?: number;
+  paddingX?: number;
+  paddingY?: number;
+  pageBackgroundColor?: string;
+  cardBackgroundColor?: string;
+}
+
+export interface DashboardKpisConfig {
+  prodLabel?: string;
+  yieldLabel?: string;
+  valueLabel?: string;
+  shareLabel?: string;
+  useCropColor?: boolean;
+  valueColor?: string;
+  valueSize?: number;
+  labelColor?: string;
+  labelSize?: number;
+  showProd?: boolean;
+  showYield?: boolean;
+  showValue?: boolean;
+  showShare?: boolean;
+  showNarrative?: boolean;
+}
+
+export interface DashboardMapConfig {
+  titlePrefix?: string;
+  titleColor?: string;
+  titleSize?: number;
+  colorPalette?: MapColorPaletteId;
+  unitLabel?: string;
+  showNavControls?: boolean;
+  defaultZoom?: number;
+}
+
+export interface DashboardChartsConfig {
+  productionTitle?: string;
+  yieldTitle?: string;
+  compareTitle?: string;
+  compareSubtitle?: string;
+  useCropColor?: boolean;
+  barColor?: string;
+  titleColor?: string;
+  titleSize?: number;
+  topCount?: number;
+  compareTopCount?: number;
+  sourceFooter?: string;
+  sourceColor?: string;
+}
+
+export interface DashboardByStateConfig {
+  filterLabel?: string;
+  allStatesLabel?: string;
+  columnOrder?: DashboardColumnOrder;
+  mapTitlePrefix?: string;
+  defaultZoom?: number;
+  showNavControls?: boolean;
+  productionChartTitle?: string;
+  yieldChartTitle?: string;
+  topCount?: number;
+  showNarrative?: boolean;
+}
+
+export interface DashboardCompareConfig {
+  mapTitlePrefix?: string;
+  defaultZoom?: number;
+  defaultSwipeActive?: boolean;
+  showNationalArea?: boolean;
+  defaultArea?: CompareArea;
+  rankingTitle?: string;
+  rankingSubtitle?: string;
+  topCount?: number;
+  showProdKpi?: boolean;
+  showYieldKpi?: boolean;
+  leftColWidthPct?: number;
+  rightColWidthPct?: number;
+}
+
+export interface DashboardDrawerConfig {
+  showDrawer?: boolean;
+  useCropColor?: boolean;
+  backgroundColor?: string;
+  widthPct?: number;
+}
+
+const AREA_LABELS: Record<AreaOfInterest, string> = {
+  nordeste: 'Nordeste',
+  sudene: 'Sudene',
+  semiarido: 'Semiárido',
+  caatinga: 'Caatinga',
+};
+
+const COMPARE_AREA_LABELS: Record<CompareArea, string> = {
+  nacional: 'Nacional',
+  nordeste: 'Nordeste',
+  sudene: 'Sudene',
+  semiarido: 'Semiárido',
+  caatinga: 'Caatinga',
+};
+
+export interface CultureDashboardCoreProps {
+  crop: CropItem;
+  forcedTab?: DashboardTab;
+  // Legacy flat props (kept for 100% compatibility with previously saved layouts)
+  mapTitlePrefix?: string;
+  productionChartTitle?: string;
+  yieldChartTitle?: string;
+  sourceFooter?: string;
+  accentColor?: string;
+  // Organized flexible editor groups
+  header?: DashboardHeaderConfig;
+  layout?: DashboardLayoutConfig;
+  kpis?: DashboardKpisConfig;
+  map?: DashboardMapConfig;
+  charts?: DashboardChartsConfig;
+  byState?: DashboardByStateConfig;
+  compare?: DashboardCompareConfig;
+  drawer?: DashboardDrawerConfig;
+  isEditorPreview?: boolean;
+}
+
+export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
+  crop,
+  forcedTab,
+  mapTitlePrefix,
+  productionChartTitle,
+  yieldChartTitle,
+  sourceFooter,
+  accentColor: legacyAccentColor,
+  header,
+  layout,
+  kpis,
+  map: mapCfg,
+  charts,
+  byState,
+  compare,
+  drawer,
+  isEditorPreview = false,
+}) => {
+  const { content } = useSiteContent();
+  const navigate = useNavigate();
+
+  // Dynamic crop-specific color vs fixed editor override
+  const useCropPrimaryColor = header?.useCropColor ?? true;
+  const accentColor = useCropPrimaryColor
+    ? crop.accentColor || header?.accentColor || legacyAccentColor || '#9A8C38'
+    : header?.accentColor || legacyAccentColor || crop.accentColor || '#9A8C38';
+
+  const cropPalette = useMemo(() => generateCropPalette(accentColor), [accentColor]);
+
+  const logoUrl = header?.logoUrl || '';
+  const logoText = header?.logoText ?? 'DATA NORDESTE';
+  const headerHeightPx = header?.headerHeightPx ?? 56;
+  const titleSize = header?.titleSize ?? 34;
+
+  const showTabOverview = header?.showTabOverview ?? true;
+  const showTabByState = header?.showTabByState ?? true;
+  const showTabCompare = header?.showTabCompare ?? true;
+
+  const visibleTabs = useMemo(() => {
+    const list: Array<{ id: DashboardTab; label: string }> = [];
+    if (showTabOverview) list.push({ id: 'visao-geral', label: header?.tabLabelOverview || 'Visão Geral' });
+    if (showTabByState) list.push({ id: 'por-estado', label: header?.tabLabelByState || 'Por estado' });
+    if (showTabCompare) list.push({ id: 'comparativo', label: header?.tabLabelCompare || 'Comparativo' });
+    if (list.length === 0) list.push({ id: 'visao-geral', label: 'Visão Geral' });
+    return list;
+  }, [
+    showTabOverview,
+    showTabByState,
+    showTabCompare,
+    header?.tabLabelOverview,
+    header?.tabLabelByState,
+    header?.tabLabelCompare,
+  ]);
+
+  const overviewColumnOrder: DashboardColumnOrder = layout?.columnOrder ?? 'kpis-map-charts';
+  const leftColWidthPct = Math.min(34, Math.max(16, layout?.leftColWidthPct ?? 21.5));
+  const rightColWidthPct = Math.min(34, Math.max(16, layout?.rightColWidthPct ?? 22.5));
+  const columnGapPx = layout?.columnGapPx ?? 24;
+  const kpiGapPx = layout?.kpiGapPx ?? 20;
+  const paddingX = layout?.paddingX ?? 28;
+  const paddingY = layout?.paddingY ?? 20;
+  const pageBackgroundColor = layout?.pageBackgroundColor || '#F4F5F6';
+  const cardBackgroundColor = layout?.cardBackgroundColor || '#FFFFFF';
+
+  const kpiValueColor =
+    (kpis?.useCropColor ?? true) && useCropPrimaryColor
+      ? accentColor
+      : kpis?.valueColor || accentColor;
+  const kpiValueSize = kpis?.valueSize ?? 23;
+  const kpiLabelColor = kpis?.labelColor || '#1E293B';
+  const kpiLabelSize = kpis?.labelSize ?? 13;
+  const showKpiProd = kpis?.showProd ?? true;
+  const showKpiYield = kpis?.showYield ?? true;
+  const showKpiValue = kpis?.showValue ?? true;
+  const showKpiShare = kpis?.showShare ?? true;
+  const showNarrativeOverview = kpis?.showNarrative ?? true;
+
+  const resolvedMapTitlePrefix = mapCfg?.titlePrefix || mapTitlePrefix || 'Mapa da Produção';
+  const mapTitleColor = mapCfg?.titleColor || '#0F172A';
+  const mapTitleSize = mapCfg?.titleSize ?? 15;
+  const mapColorPalette: MapColorPaletteId = mapCfg?.colorPalette ?? 'auto-cultura';
+  const mapUnitLabel = mapCfg?.unitLabel || 'toneladas';
+  const showMapNavControls = mapCfg?.showNavControls ?? true;
+  const mapDefaultZoom = mapCfg?.defaultZoom ?? 4.35;
+
+  const resolvedProdChartTitle = charts?.productionTitle || productionChartTitle || 'Destaque em produção (t)';
+  const resolvedYieldChartTitle = charts?.yieldTitle || yieldChartTitle || 'Destaques em Rendimentos (kg/ha)';
+  const chartBarColor =
+    (charts?.useCropColor ?? true) && useCropPrimaryColor
+      ? accentColor
+      : charts?.barColor || accentColor;
+  const chartTitleColor = charts?.titleColor || '#0F172A';
+  const chartTitleSize = charts?.titleSize ?? 15;
+  const chartTopCount = charts?.topCount ?? 3;
+  const resolvedSourceFooter = charts?.sourceFooter || sourceFooter || 'Fonte: IBGE';
+  const sourceColor = charts?.sourceColor || '#1E293B';
+
+  // Tab 2: Por estado dedicated settings
+  const byStateFilterLabel = byState?.filterLabel || 'Estados:';
+  const byStateAllLabel = byState?.allStatesLabel || '- Todos -';
+  const byStateColumnOrder: DashboardColumnOrder = byState?.columnOrder ?? overviewColumnOrder;
+  const byStateMapTitlePrefix = byState?.mapTitlePrefix || resolvedMapTitlePrefix;
+  const byStateZoom = byState?.defaultZoom ?? 4.0;
+  const byStateShowNav = byState?.showNavControls ?? showMapNavControls;
+  const byStateProdChartTitle = byState?.productionChartTitle || resolvedProdChartTitle;
+  const byStateYieldChartTitle = byState?.yieldChartTitle || resolvedYieldChartTitle;
+  const byStateTopCount = byState?.topCount ?? 5;
+  const byStateShowNarrative = byState?.showNarrative ?? showNarrativeOverview;
+
+  // Tab 3: Comparativo dedicated settings
+  const compareMapTitlePrefix = compare?.mapTitlePrefix || resolvedMapTitlePrefix;
+  const compareZoom = compare?.defaultZoom ?? 4.1;
+  const compareDefaultSwipe = compare?.defaultSwipeActive ?? true;
+  const compareShowNational = compare?.showNationalArea ?? true;
+  const compareDefaultArea: CompareArea = compare?.defaultArea ?? (compareShowNational ? 'nacional' : 'nordeste');
+  const compareRankingTitle = compare?.rankingTitle || charts?.compareTitle || 'Ranking dos municípios';
+  const compareRankingSubtitle = compare?.rankingSubtitle || charts?.compareSubtitle || 'Por quantidade produzida (t)';
+  const compareTopCount = compare?.topCount ?? charts?.compareTopCount ?? 10;
+  const compareShowProdKpi = compare?.showProdKpi ?? showKpiProd;
+  const compareShowYieldKpi = compare?.showYieldKpi ?? showKpiYield;
+  const compareLeftColPct = Math.min(34, Math.max(16, compare?.leftColWidthPct ?? leftColWidthPct));
+  const compareRightColPct = Math.min(34, Math.max(16, compare?.rightColWidthPct ?? rightColWidthPct));
+
+  // Drawer settings
+  const showDrawer = drawer?.showDrawer ?? true;
+  const drawerBg =
+    (drawer?.useCropColor ?? true) && useCropPrimaryColor
+      ? cropPalette.softSurface
+      : drawer?.backgroundColor || '#F4F3E4';
+  const drawerWidthPct = Math.min(40, Math.max(18, drawer?.widthPct ?? 23.5));
+
+  const years = content.availableYears;
+  const latestYear = years[years.length - 1] ?? content.defaultYear;
+  const earliestYear = years[0] ?? latestYear;
+
+  const [internalTab, setInternalTab] = useState<DashboardTab>('visao-geral');
+  const activeTab = forcedTab ?? internalTab;
+
+  const [area, setArea] = useState<AreaOfInterest>('nordeste');
+  const [compareArea, setCompareArea] = useState<CompareArea>(compareDefaultArea);
+  const [selectedYear, setSelectedYear] = useState<number>(latestYear);
+  const [selectedUf, setSelectedUf] = useState<string>('ALL');
+  const [compareYearA, setCompareYearA] = useState<number>(earliestYear);
+  const [compareYearB, setCompareYearB] = useState<number>(latestYear);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  // Sync default compare area when changed in editor
+  useEffect(() => {
+    setCompareArea(compareDefaultArea);
+  }, [compareDefaultArea]);
+
+  useEffect(() => {
+    if (!forcedTab && !visibleTabs.some((t) => t.id === internalTab)) {
+      setInternalTab(visibleTabs[0].id);
+    }
+  }, [visibleTabs, internalTab, forcedTab]);
+
+  const compareAreasList = useMemo<CompareArea[]>(() => {
+    const base: CompareArea[] = ['nordeste', 'sudene', 'semiarido', 'caatinga'];
+    return compareShowNational ? ['nacional', ...base] : base;
+  }, [compareShowNational]);
+
+  const statsCurrent = crop.areaStats[area]?.[selectedYear] ?? crop.areaStats.nordeste[latestYear];
+
+  const filteredMunicipalities = useMemo(
+    () =>
+      crop.municipalityStats.filter(
+        (m) => m.year === selectedYear && m.areas.includes(area)
+      ),
+    [crop.municipalityStats, selectedYear, area]
+  );
+
+  const compareMunisA = useMemo(
+    () =>
+      crop.municipalityStats.filter(
+        (m) => m.year === compareYearA && (compareArea === 'nacional' || m.areas.includes(compareArea))
+      ),
+    [crop.municipalityStats, compareYearA, compareArea]
+  );
+
+  const compareMunisB = useMemo(
+    () =>
+      crop.municipalityStats.filter(
+        (m) => m.year === compareYearB && (compareArea === 'nacional' || m.areas.includes(compareArea))
+      ),
+    [crop.municipalityStats, compareYearB, compareArea]
+  );
+
+  const compareKpis = useMemo(() => {
+    const getForYear = (y: number) => {
+      if (compareArea === 'nacional') {
+        const ref = crop.areaStats.nordeste[y] ?? statsCurrent;
+        return {
+          productionTons: ref.nationalProductionTons,
+          yieldKgHa: ref.nationalYieldKgHa,
+          yieldLabel: kpis?.yieldLabel || 'Rendimento Nacional (Kg/ha)',
+        };
+      }
+      const ref = crop.areaStats[compareArea]?.[y] ?? statsCurrent;
+      return {
+        productionTons: ref.productionTons,
+        yieldKgHa: ref.yieldKgHa,
+        yieldLabel: kpis?.yieldLabel || `Rendimento ${AREA_LABELS[compareArea]} (Kg/ha)`,
+      };
+    };
+    return { a: getForYear(compareYearA), b: getForYear(compareYearB) };
+  }, [crop.areaStats, compareArea, compareYearA, compareYearB, statsCurrent, kpis?.yieldLabel]);
+
+  const stateRecordsYear = useMemo(
+    () => crop.stateStats.filter((s) => s.year === selectedYear),
+    [crop.stateStats, selectedYear]
+  );
+
+  const selectedStateRecord = useMemo(
+    () => (selectedUf === 'ALL' ? null : stateRecordsYear.find((s) => s.uf === selectedUf) ?? null),
+    [selectedUf, stateRecordsYear]
+  );
+
+  const kpiValues = useMemo(() => {
+    if (activeTab === 'por-estado') {
+      if (selectedStateRecord) {
+        const share =
+          statsCurrent.nationalValueBRL > 0
+            ? (selectedStateRecord.productionValueBRL / statsCurrent.nationalValueBRL) * 100
+            : 0;
+        return {
+          prodLabel: kpis?.prodLabel || 'Produção (t)',
+          prodValue: formatNumber(selectedStateRecord.productionTons),
+          yieldLabel: kpis?.yieldLabel || `Rendimento ${selectedStateRecord.ufName} (Kg/ha)`,
+          yieldValue: formatNumber(selectedStateRecord.yieldKgHa),
+          valLabel: kpis?.valueLabel || `Valor da Produção (${selectedStateRecord.uf})`,
+          valValue: formatCompactBRL(selectedStateRecord.productionValueBRL),
+          shareLabel: kpis?.shareLabel || 'Representatividade Nacional do valor',
+          shareValue: formatPercent(share, 1),
+          narrative: `Em ${selectedYear}, o estado de ${selectedStateRecord.ufName} produziu ${formatNumber(selectedStateRecord.productionTons)} toneladas de ${crop.name}, apresentando um rendimento médio de ${formatNumber(selectedStateRecord.yieldKgHa)} quilogramas por hectare.`,
+        };
+      }
+      return {
+        prodLabel: kpis?.prodLabel || 'Produção (t)',
+        prodValue: formatNumber(statsCurrent.nationalProductionTons),
+        yieldLabel: kpis?.yieldLabel || 'Rendimento Nacional (Kg/ha)',
+        yieldValue: formatNumber(statsCurrent.nationalYieldKgHa),
+        valLabel: kpis?.valueLabel || 'Valor da Produção Nacional',
+        valValue: formatCompactBRL(statsCurrent.nationalValueBRL),
+        shareLabel: kpis?.shareLabel || 'Representatividade Nacional do valor',
+        shareValue: formatPercent(statsCurrent.nationalSharePct, 0),
+        narrative: `Em ${selectedYear}, a produção nacional de ${crop.name} foi de ${formatNumber(statsCurrent.nationalProductionTons)} toneladas, apresentando um rendimento de ${formatNumber(statsCurrent.nationalYieldKgHa)} quilogramas por hectare.`,
+      };
+    }
+
+    return {
+      prodLabel: kpis?.prodLabel || 'Produção (t)',
+      prodValue: formatNumber(statsCurrent.productionTons),
+      yieldLabel: kpis?.yieldLabel || `Rendimento do ${AREA_LABELS[area]} (Kg/ha)`,
+      yieldValue: formatNumber(statsCurrent.yieldKgHa),
+      valLabel: kpis?.valueLabel || 'Valor da Produção',
+      valValue: formatCompactBRL(statsCurrent.productionValueBRL),
+      shareLabel: kpis?.shareLabel || 'Representatividade Nacional do valor',
+      shareValue: formatPercent(statsCurrent.nationalSharePct, 0),
+      narrative: `Em ${selectedYear}, o recorte ${AREA_LABELS[area]} produziu ${formatNumber(statsCurrent.productionTons)} toneladas de ${crop.name}. Isso corresponde a ${formatPercent(statsCurrent.nationalSharePct, 2)} do total produzido nacionalmente, que chegou a ${formatNumber(statsCurrent.nationalProductionTons)} toneladas.`,
+    };
+  }, [
+    activeTab,
+    selectedStateRecord,
+    statsCurrent,
+    selectedYear,
+    area,
+    crop.name,
+    kpis?.prodLabel,
+    kpis?.yieldLabel,
+    kpis?.valueLabel,
+    kpis?.shareLabel,
+  ]);
+
+  const productionChartData = useMemo(() => {
+    if (activeTab === 'por-estado') {
+      return [...stateRecordsYear]
+        .sort((a, b) => b.productionTons - a.productionTons)
+        .slice(0, byStateTopCount)
+        .map((s) => ({ label: s.ufName, value: s.productionTons }));
+    }
+    return [...filteredMunicipalities]
+      .sort((a, b) => b.productionTons - a.productionTons)
+      .slice(0, chartTopCount)
+      .map((m) => ({ label: `${m.name}-${m.uf}`, value: m.productionTons }));
+  }, [activeTab, filteredMunicipalities, stateRecordsYear, chartTopCount, byStateTopCount]);
+
+  const yieldChartData = useMemo(() => {
+    if (activeTab === 'por-estado') {
+      return [...stateRecordsYear]
+        .sort((a, b) => b.yieldKgHa - a.yieldKgHa)
+        .slice(0, byStateTopCount)
+        .map((s) => ({ label: s.ufName, value: s.yieldKgHa }));
+    }
+    return [...filteredMunicipalities]
+      .sort((a, b) => b.yieldKgHa - a.yieldKgHa)
+      .slice(0, chartTopCount)
+      .map((m) => ({ label: `${m.name}-${m.uf}`, value: m.yieldKgHa }));
+  }, [activeTab, filteredMunicipalities, stateRecordsYear, chartTopCount, byStateTopCount]);
+
+  const compareChartA = useMemo(
+    () =>
+      [...compareMunisA]
+        .sort((a, b) => b.productionTons - a.productionTons)
+        .slice(0, compareTopCount)
+        .map((m) => ({ label: `${m.name}-${m.uf}`, value: m.productionTons })),
+    [compareMunisA, compareTopCount]
+  );
+
+  const compareChartB = useMemo(
+    () =>
+      [...compareMunisB]
+        .sort((a, b) => b.productionTons - a.productionTons)
+        .slice(0, compareTopCount)
+        .map((m) => ({ label: `${m.name}-${m.uf}`, value: m.productionTons })),
+    [compareMunisB, compareTopCount]
+  );
+
+  const activeColumnOrder = activeTab === 'por-estado' ? byStateColumnOrder : overviewColumnOrder;
+
+  const columnLayoutSpec = useMemo(() => {
+    switch (activeColumnOrder) {
+      case 'map-kpis-charts':
+        return {
+          kpisOrder: 'xl:order-2',
+          mapOrder: 'xl:order-1',
+          chartsOrder: 'xl:order-3',
+          tracks: `1fr minmax(250px, ${leftColWidthPct}%) minmax(260px, ${rightColWidthPct}%)`,
+        };
+      case 'charts-map-kpis':
+        return {
+          kpisOrder: 'xl:order-3',
+          mapOrder: 'xl:order-2',
+          chartsOrder: 'xl:order-1',
+          tracks: `minmax(260px, ${rightColWidthPct}%) 1fr minmax(250px, ${leftColWidthPct}%)`,
+        };
+      case 'kpis-charts-map':
+        return {
+          kpisOrder: 'xl:order-1',
+          mapOrder: 'xl:order-3',
+          chartsOrder: 'xl:order-2',
+          tracks: `minmax(250px, ${leftColWidthPct}%) minmax(260px, ${rightColWidthPct}%) 1fr`,
+        };
+      case 'kpis-map-charts':
+      default:
+        return {
+          kpisOrder: 'xl:order-1',
+          mapOrder: 'xl:order-2',
+          chartsOrder: 'xl:order-3',
+          tracks: `minmax(250px, ${leftColWidthPct}%) 1fr minmax(260px, ${rightColWidthPct}%)`,
+        };
+    }
+  }, [activeColumnOrder, leftColWidthPct, rightColWidthPct]);
+
+  const showNarrativeNow = activeTab === 'por-estado' ? byStateShowNarrative : showNarrativeOverview;
+
+  const renderKpiCard = (icon: React.ReactNode, label: string, value: string, stretch = false) => (
+    <div
+      className={`rounded-xl border border-slate-200/80 shadow-sm flex overflow-hidden ${
+        stretch ? 'shrink-0 xl:shrink xl:flex-1 min-h-[90px] xl:min-h-[76px]' : 'shrink-0 min-h-[92px]'
+      }`}
+      style={{ backgroundColor: cardBackgroundColor }}
+    >
+      <div
+        className="w-[78px] xl:w-[84px] flex items-center justify-center text-white shrink-0"
+        style={{ backgroundColor: accentColor }}
+      >
+        {icon}
+      </div>
+      <div className="px-3.5 py-3 flex-1 flex flex-col justify-center items-center text-center min-w-0">
+        <p
+          className="font-semibold leading-snug"
+          style={{ color: kpiLabelColor, fontSize: `${kpiLabelSize}px` }}
+        >
+          {label}
+        </p>
+        <p
+          className="font-extrabold mt-1.5 leading-tight break-words"
+          style={{ color: kpiValueColor, fontSize: `${kpiValueSize}px` }}
+        >
+          {value}
+        </p>
+      </div>
+    </div>
+  );
+
+  return (
+    <div
+      className="min-h-screen xl:h-screen xl:overflow-hidden w-full flex flex-col"
+      style={{ backgroundColor: pageBackgroundColor }}
+    >
+      {/* 1. Top Accent Tab Bar */}
+      <div className="w-full text-white shadow-sm shrink-0" style={{ backgroundColor: accentColor }}>
+        <div
+          className="w-full flex items-center justify-between"
+          style={{ height: `${headerHeightPx}px`, paddingLeft: paddingX, paddingRight: paddingX }}
+        >
+          <div className="flex items-end h-full gap-2 pt-2.5">
+            {visibleTabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setInternalTab(tab.id)}
+                className={`px-6 py-2.5 text-sm font-semibold rounded-t-md transition-colors ${
+                  activeTab === tab.id ? 'bg-white shadow-sm' : 'text-white/95 hover:bg-white/10'
+                }`}
+                style={activeTab === tab.id ? { color: accentColor } : undefined}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-4 text-xs sm:text-sm">
+            {logoUrl ? (
+              <img
+                src={logoUrl}
+                alt={logoText}
+                className="h-8 max-w-[140px] object-contain hidden sm:block"
+              />
+            ) : (
+              logoText && (
+                <span className="hidden sm:inline font-extrabold tracking-wider bg-white/15 px-3 py-1.5 rounded">
+                  {logoText}
+                </span>
+              )
+            )}
+            {!isEditorPreview && (
+              <>
+                <Link
+                  to="/editor/painel"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-white/15 hover:bg-white/25 transition-colors font-medium"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                  <span className="hidden md:inline">Editar Painel</span>
+                </Link>
+                <Link
+                  to="/"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded hover:bg-white/15 transition-colors font-semibold"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  Voltar
+                </Link>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* 2. Subheader: Crop Name + Context Filters */}
+      <div className="w-full bg-white border-b border-slate-200/80 rounded-b-xl shadow-[0_1px_4px_rgba(0,0,0,0.04)] shrink-0 z-20">
+        <div
+          className="w-full py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3"
+          style={{ paddingLeft: paddingX, paddingRight: paddingX }}
+        >
+          <div className="flex items-center gap-2.5">
+            <h1
+              className="font-bold leading-tight tracking-tight"
+              style={{ color: accentColor, fontSize: `${titleSize}px` }}
+            >
+              {crop.name}
+            </h1>
+            {!isEditorPreview && (
+              <select
+                aria-label="Trocar cultura"
+                title="Trocar cultura"
+                value={crop.id}
+                onChange={(e) => navigate(`/cultura/${e.target.value}`)}
+                className="text-xs border border-transparent hover:border-slate-200 rounded-md px-1.5 py-1 text-slate-400 hover:text-slate-700 bg-transparent hover:bg-slate-50 focus:outline-none cursor-pointer transition-colors max-w-[140px]"
+              >
+                <optgroup label="Permanentes">
+                  {content.crops
+                    .filter((c) => c.category === 'permanente')
+                    .sort((a, b) => a.rank - b.rank)
+                    .map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.rank}° {c.name}
+                      </option>
+                    ))}
+                </optgroup>
+                <optgroup label="Temporárias">
+                  {content.crops
+                    .filter((c) => c.category === 'temporaria')
+                    .sort((a, b) => a.rank - b.rank)
+                    .map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.rank}° {c.name}
+                      </option>
+                    ))}
+                </optgroup>
+              </select>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm">
+            {activeTab === 'visao-geral' && (
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3.5">
+                <span className="font-bold text-slate-800 text-sm">Áreas de interesse:</span>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {(Object.keys(AREA_LABELS) as AreaOfInterest[]).map((a) => (
+                    <button
+                      key={a}
+                      type="button"
+                      onClick={() => setArea(a)}
+                      style={area === a ? { backgroundColor: accentColor, borderColor: accentColor } : undefined}
+                      className={`px-4 py-2 rounded-md text-xs sm:text-sm font-medium border transition-colors ${
+                        area === a
+                          ? 'text-white shadow-sm'
+                          : 'bg-white text-slate-600 border-slate-200/90 hover:bg-slate-50'
+                      }`}
+                    >
+                      {AREA_LABELS[a]}
+                    </button>
+                  ))}
+                  <select
+                    aria-label="Ano"
+                    value={selectedYear}
+                    onChange={(e) => setSelectedYear(Number(e.target.value))}
+                    className="border border-slate-200 rounded-md px-3 py-2 text-xs sm:text-sm text-slate-700 bg-slate-50 font-semibold"
+                  >
+                    {years.map((y) => (
+                      <option key={y} value={y}>
+                        {y}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'por-estado' && (
+              <div className="flex flex-wrap items-center gap-3">
+                <label className="font-bold text-slate-800 text-sm" htmlFor="uf-filter">
+                  {byStateFilterLabel}
+                </label>
+                <select
+                  id="uf-filter"
+                  value={selectedUf}
+                  onChange={(e) => setSelectedUf(e.target.value)}
+                  className="border border-slate-300 rounded-md px-3.5 py-2 text-sm text-slate-700 bg-white min-w-[190px]"
+                >
+                  <option value="ALL">{byStateAllLabel}</option>
+                  {stateRecordsYear
+                    .slice()
+                    .sort((a, b) => b.productionTons - a.productionTons)
+                    .map((s) => (
+                      <option key={s.uf} value={s.uf}>
+                        {s.ufName} ({s.uf})
+                      </option>
+                    ))}
+                </select>
+                <select
+                  aria-label="Ano"
+                  value={selectedYear}
+                  onChange={(e) => setSelectedYear(Number(e.target.value))}
+                  className="border border-slate-200 rounded-md px-3 py-2 text-sm text-slate-700 bg-slate-50 font-semibold"
+                >
+                  {years.map((y) => (
+                    <option key={y} value={y}>
+                      {y}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            {activeTab === 'comparativo' && (
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3.5">
+                <span className="font-bold text-slate-800 text-sm">Áreas de interesse:</span>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {compareAreasList.map((a) => (
+                    <button
+                      key={a}
+                      type="button"
+                      onClick={() => setCompareArea(a)}
+                      style={
+                        compareArea === a
+                          ? { backgroundColor: accentColor, borderColor: accentColor }
+                          : undefined
+                      }
+                      className={`px-4 py-2 rounded-md text-xs sm:text-sm font-medium border transition-colors ${
+                        compareArea === a
+                          ? 'text-white shadow-sm'
+                          : 'bg-white text-slate-600 border-slate-200/90 hover:bg-slate-50'
+                      }`}
+                    >
+                      {COMPARE_AREA_LABELS[a]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* 3. Main Content Body */}
+      <div
+        className="relative flex-1 min-h-0 w-full"
+        style={{
+          paddingLeft: paddingX,
+          paddingRight: paddingX,
+          paddingTop: paddingY,
+          paddingBottom: paddingY,
+        }}
+      >
+        {showDrawer && !drawerOpen && (
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            title="Abrir ficha técnica (Nome Científico e Características)"
+            style={{ backgroundColor: accentColor }}
+            className="absolute left-0 top-[56%] -translate-y-1/2 z-30 text-white px-1 py-4 rounded-r-md shadow-md hover:opacity-90 transition-opacity"
+          >
+            <ChevronRight className="w-3.5 h-3.5" />
+          </button>
+        )}
+
+        {showDrawer && drawerOpen && (
+          <aside
+            className="dash-drawer absolute top-0 bottom-0 left-0 z-30 w-[86vw] sm:w-[320px] border-r border-slate-300/80 shadow-xl p-4 overflow-y-auto"
+            style={{
+              backgroundColor: drawerBg,
+              ['--drawer-w' as string]: `${drawerWidthPct}%`,
+            }}
+          >
+            <div style={{ minWidth: '250px' }}>
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(false)}
+                style={{ backgroundColor: accentColor }}
+                className="inline-flex items-center gap-1 text-white text-xs font-semibold px-3.5 py-1.5 rounded-md mb-3.5 shadow-sm hover:opacity-90"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+                Fechar
+              </button>
+
+              <img
+                src={crop.imageUrl}
+                alt={crop.name}
+                className="w-full h-44 object-cover rounded-lg shadow-sm border border-slate-200 mb-3.5"
+              />
+
+              <h3 className="text-sm font-bold text-slate-900">Nome Científico</h3>
+              <p className="text-sm italic text-slate-700 mt-0.5 mb-3.5">{crop.scientificName}</p>
+
+              <h3 className="text-sm font-bold text-slate-900">Características</h3>
+              <p className="text-xs sm:text-[13.5px] text-slate-700 leading-relaxed mt-1 whitespace-pre-line">
+                {crop.characteristics}
+              </p>
+            </div>
+          </aside>
+        )}
+
+        {/* ==================== VISÃO GERAL & POR ESTADO ==================== */}
+        {activeTab !== 'comparativo' ? (
+          <div
+            className="grid grid-cols-1 md:grid-cols-12 xl:grid-cols-none xl:h-full items-stretch dash-desktop-grid"
+            style={{
+              gap: `${columnGapPx}px`,
+              ['--dash-cols' as string]: columnLayoutSpec.tracks,
+            }}
+          >
+            {/* Map Column */}
+            <div
+              className={`md:col-span-7 md:row-span-2 xl:col-span-1 xl:row-span-1 ${columnLayoutSpec.mapOrder} xl:h-full min-h-0 flex flex-col`}
+            >
+              <div className="flex items-center justify-between mb-2.5 px-0.5 shrink-0">
+                <h2
+                  className="font-bold leading-tight"
+                  style={{ color: mapTitleColor, fontSize: `${mapTitleSize}px` }}
+                >
+                  {activeTab === 'por-estado' ? byStateMapTitlePrefix : resolvedMapTitlePrefix}{' '}
+                  {selectedYear}
+                </h2>
+                <span className="text-xs font-medium text-slate-500">
+                  {activeTab === 'visao-geral' ? `Municípios • ${AREA_LABELS[area]}` : 'Brasil por Estado'}
+                </span>
+              </div>
+              <div
+                className="rounded-xl border border-slate-200/80 shadow-sm p-4 flex-1 min-h-0 flex flex-col"
+                style={{ backgroundColor: cardBackgroundColor }}
+              >
+                <CropProductionMap
+                  mode={activeTab === 'visao-geral' ? 'municipal' : 'state'}
+                  municipalities={filteredMunicipalities}
+                  stateRecords={stateRecordsYear}
+                  selectedUf={selectedUf}
+                  onSelectUf={activeTab === 'por-estado' ? (uf) => setSelectedUf(uf) : undefined}
+                  yearLabel={String(selectedYear)}
+                  unitLabel={mapUnitLabel}
+                  accentColor={accentColor}
+                  colorPalette={mapColorPalette}
+                  showNavControls={activeTab === 'por-estado' ? byStateShowNav : showMapNavControls}
+                  defaultZoom={activeTab === 'por-estado' ? byStateZoom : mapDefaultZoom}
+                  heightClass="h-[460px] md:h-auto md:flex-1 md:min-h-[600px] xl:min-h-0"
+                />
+              </div>
+              <p
+                className="mt-2.5 text-xs font-bold hidden md:block xl:hidden"
+                style={{ color: sourceColor }}
+              >
+                {resolvedSourceFooter}
+              </p>
+            </div>
+
+            {/* KPIs Column */}
+            <div
+              className={`md:col-span-5 xl:col-span-1 ${columnLayoutSpec.kpisOrder} xl:h-full min-h-0 flex flex-col`}
+              style={{ gap: `${kpiGapPx}px` }}
+            >
+              {showKpiProd &&
+                renderKpiCard(<Scale className="w-8 h-8" />, kpiValues.prodLabel, kpiValues.prodValue, true)}
+              {showKpiYield &&
+                renderKpiCard(<Tractor className="w-8 h-8" />, kpiValues.yieldLabel, kpiValues.yieldValue, true)}
+              {showKpiValue &&
+                renderKpiCard(<DollarSign className="w-8 h-8" />, kpiValues.valLabel, kpiValues.valValue, true)}
+              {showKpiShare &&
+                renderKpiCard(<Percent className="w-8 h-8" />, kpiValues.shareLabel, kpiValues.shareValue, true)}
+
+              {showNarrativeNow && (
+                <div
+                  className="rounded-xl border border-slate-200/80 shadow-sm p-5 hidden xl:flex xl:flex-[1.7] items-start overflow-y-auto"
+                  style={{ backgroundColor: cardBackgroundColor }}
+                >
+                  <p className="text-[13.5px] text-slate-700 leading-relaxed">
+                    {kpiValues.narrative}
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* Charts Column */}
+            <div
+              className={`md:col-span-5 xl:col-span-1 ${columnLayoutSpec.chartsOrder} xl:h-full min-h-0 flex flex-col`}
+              style={{ gap: `${kpiGapPx}px` }}
+            >
+              <RankingBarChart
+                title={activeTab === 'por-estado' ? byStateProdChartTitle : resolvedProdChartTitle}
+                data={productionChartData}
+                color={chartBarColor}
+                unit="t"
+                fillHeight
+                cardBackgroundColor={cardBackgroundColor}
+                titleColor={chartTitleColor}
+                titleSize={chartTitleSize}
+              />
+              <RankingBarChart
+                title={activeTab === 'por-estado' ? byStateYieldChartTitle : resolvedYieldChartTitle}
+                data={yieldChartData}
+                color={chartBarColor}
+                unit="kg/ha"
+                fillHeight
+                cardBackgroundColor={cardBackgroundColor}
+                titleColor={chartTitleColor}
+                titleSize={chartTitleSize}
+              />
+              {showNarrativeNow && (
+                <div
+                  className="rounded-xl border border-slate-200/80 shadow-sm p-4 xl:hidden"
+                  style={{ backgroundColor: cardBackgroundColor }}
+                >
+                  <p className="text-xs text-slate-700 leading-relaxed">{kpiValues.narrative}</p>
+                </div>
+              )}
+              <p
+                className="text-right text-xs font-bold pr-0.5 shrink-0 -mt-2 md:hidden xl:block"
+                style={{ color: sourceColor }}
+              >
+                {resolvedSourceFooter}
+              </p>
+            </div>
+          </div>
+        ) : (
+          /* ==================== ABA COMPARATIVO ==================== */
+          <div
+            className="grid grid-cols-1 lg:grid-cols-none xl:h-full items-stretch dash-compare-grid"
+            style={{
+              gap: `${columnGapPx}px`,
+              ['--dash-cmp-cols' as string]: `minmax(250px, ${compareLeftColPct}%) 1fr minmax(250px, ${compareRightColPct}%)`,
+            }}
+          >
+            {/* Left Column: Year A */}
+            <div
+              className="order-2 lg:order-1 xl:h-full min-h-0 flex flex-col"
+              style={{ gap: `${kpiGapPx}px` }}
+            >
+              {/* Clear year header shown on smaller screens when columns stack vertically */}
+              <div className="lg:hidden flex items-center gap-3 pt-1">
+                <div
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-white text-xs font-bold shadow-sm shrink-0"
+                  style={{ backgroundColor: accentColor }}
+                >
+                  <span>Ano 1:</span>
+                  <select
+                    aria-label="Selecionar Ano 1"
+                    value={compareYearA}
+                    onChange={(e) => setCompareYearA(Number(e.target.value))}
+                    className="bg-white/20 text-white rounded px-1.5 py-0.5 font-extrabold focus:outline-none cursor-pointer"
+                  >
+                    {years.map((y) => (
+                      <option key={y} value={y} className="text-slate-900">
+                        {y}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="h-px flex-1 bg-slate-300/80" />
+                <span className="text-xs font-semibold text-slate-500 shrink-0">
+                  {COMPARE_AREA_LABELS[compareArea]}
+                </span>
+              </div>
+
+              {(compareShowProdKpi || compareShowYieldKpi) && (
+                <div className="flex flex-col shrink-0" style={{ gap: `${Math.max(12, kpiGapPx - 4)}px` }}>
+                  {compareShowProdKpi &&
+                    renderKpiCard(
+                      <Scale className="w-8 h-8" />,
+                      kpis?.prodLabel || 'Produção (t)',
+                      formatNumber(compareKpis.a.productionTons)
+                    )}
+                  {compareShowYieldKpi &&
+                    renderKpiCard(
+                      <Tractor className="w-8 h-8" />,
+                      compareKpis.a.yieldLabel,
+                      formatNumber(compareKpis.a.yieldKgHa)
+                    )}
+                </div>
+              )}
+              <RankingBarChart
+                title={compareRankingTitle}
+                subtitle={`${compareRankingSubtitle} (${compareYearA})`}
+                data={compareChartA}
+                color={chartBarColor}
+                unit="t"
+                fillHeight
+                cardBackgroundColor={cardBackgroundColor}
+                titleColor={chartTitleColor}
+                titleSize={chartTitleSize}
+              />
+            </div>
+
+            {/* Center Column: Swipe Map */}
+            <div className="order-1 lg:order-2 xl:h-full min-h-0 flex flex-col">
+              <div className="flex items-center justify-between gap-2 mb-2 px-0.5 shrink-0">
+                <select
+                  aria-label="Ano à esquerda (Comparativo)"
+                  title="Alterar ano à esquerda"
+                  value={compareYearA}
+                  onChange={(e) => setCompareYearA(Number(e.target.value))}
+                  className="text-base font-bold text-slate-900 bg-transparent hover:bg-white border border-transparent hover:border-slate-300 rounded-md px-2 py-0.5 cursor-pointer transition-colors focus:outline-none focus:bg-white focus:border-slate-300"
+                >
+                  {years.map((y) => (
+                    <option key={y} value={y}>
+                      {y}
+                    </option>
+                  ))}
+                </select>
+
+                <h2
+                  className="font-bold text-center"
+                  style={{ color: mapTitleColor, fontSize: `${mapTitleSize + 1}px` }}
+                >
+                  {compareMapTitlePrefix} {COMPARE_AREA_LABELS[compareArea]}
+                </h2>
+
+                <select
+                  aria-label="Ano à direita (Comparativo)"
+                  title="Alterar ano à direita"
+                  value={compareYearB}
+                  onChange={(e) => setCompareYearB(Number(e.target.value))}
+                  className="text-base font-bold text-slate-900 bg-transparent hover:bg-white border border-transparent hover:border-slate-300 rounded-md px-2 py-0.5 cursor-pointer transition-colors focus:outline-none focus:bg-white focus:border-slate-300 text-right"
+                >
+                  {years.map((y) => (
+                    <option key={y} value={y}>
+                      {y}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div
+                className="rounded-xl border border-slate-200/80 shadow-sm p-4 flex-1 min-h-0 flex flex-col"
+                style={{ backgroundColor: cardBackgroundColor }}
+              >
+                <CropProductionMap
+                  mode="compare"
+                  municipalitiesA={compareMunisA}
+                  municipalitiesB={compareMunisB}
+                  yearLabel={`${compareYearA} × ${compareYearB}`}
+                  yearALabel={String(compareYearA)}
+                  yearBLabel={String(compareYearB)}
+                  unitLabel={mapUnitLabel}
+                  accentColor={accentColor}
+                  colorPalette={mapColorPalette}
+                  showNavControls={false}
+                  defaultZoom={compareZoom}
+                  defaultSwipeActive={compareDefaultSwipe}
+                  heightClass="h-[460px] lg:h-auto lg:flex-1 lg:min-h-0"
+                />
+              </div>
+            </div>
+
+            {/* Right Column: Year B */}
+            <div
+              className="order-3 xl:h-full min-h-0 flex flex-col"
+              style={{ gap: `${kpiGapPx}px` }}
+            >
+              {/* Clear year header shown on smaller screens when columns stack vertically */}
+              <div className="lg:hidden flex items-center gap-3 pt-2">
+                <div
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-white text-xs font-bold shadow-sm shrink-0"
+                  style={{ backgroundColor: accentColor }}
+                >
+                  <span>Ano 2:</span>
+                  <select
+                    aria-label="Selecionar Ano 2"
+                    value={compareYearB}
+                    onChange={(e) => setCompareYearB(Number(e.target.value))}
+                    className="bg-white/20 text-white rounded px-1.5 py-0.5 font-extrabold focus:outline-none cursor-pointer"
+                  >
+                    {years.map((y) => (
+                      <option key={y} value={y} className="text-slate-900">
+                        {y}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="h-px flex-1 bg-slate-300/80" />
+                <span className="text-xs font-semibold text-slate-500 shrink-0">
+                  {COMPARE_AREA_LABELS[compareArea]}
+                </span>
+              </div>
+
+              {(compareShowProdKpi || compareShowYieldKpi) && (
+                <div className="flex flex-col shrink-0" style={{ gap: `${Math.max(12, kpiGapPx - 4)}px` }}>
+                  {compareShowProdKpi &&
+                    renderKpiCard(
+                      <Scale className="w-8 h-8" />,
+                      kpis?.prodLabel || 'Produção (t)',
+                      formatNumber(compareKpis.b.productionTons)
+                    )}
+                  {compareShowYieldKpi &&
+                    renderKpiCard(
+                      <Tractor className="w-8 h-8" />,
+                      compareKpis.b.yieldLabel,
+                      formatNumber(compareKpis.b.yieldKgHa)
+                    )}
+                </div>
+              )}
+              <RankingBarChart
+                title={compareRankingTitle}
+                subtitle={`${compareRankingSubtitle} (${compareYearB})`}
+                data={compareChartB}
+                color={chartBarColor}
+                unit="t"
+                fillHeight
+                cardBackgroundColor={cardBackgroundColor}
+                titleColor={chartTitleColor}
+                titleSize={chartTitleSize}
+              />
+              <p
+                className="text-right text-xs font-bold pr-0.5 shrink-0 -mt-2"
+                style={{ color: sourceColor }}
+              >
+                {resolvedSourceFooter}
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
