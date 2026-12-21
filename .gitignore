@@ -20,3 +20,6 @@ pnpm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+
+# Cache intermediário do extrator PAM/SIDRA (mantém script e CSVs consolidados versionados)
+etl_pam/cache/
