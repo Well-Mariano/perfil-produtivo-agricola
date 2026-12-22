@@ -13,6 +13,10 @@ import {
   type DashboardTab,
 } from '../components/dashboard/CultureDashboardCore';
 import { MAP_COLOR_PALETTES, type MapColorPaletteId } from '../components/maps/CropProductionMap';
+import {
+  CLASSIFICATION_METHOD_LABELS,
+  type ClassificationMethod,
+} from '../utils/classification';
 import { useSiteContent } from '../context/ContentContext';
 import { useEditorPreviewState } from './editorPreviewStore';
 import type { CropItem } from '../types/pam';
@@ -169,6 +173,7 @@ export const DEFAULT_DASHBOARD_CORE_PROPS: DashboardPuckComponents['DashboardCor
     titleColor: '#0F172A',
     titleSize: 15,
     colorPalette: 'auto-cultura',
+    classificationMethod: 'jenks',
     unitLabel: 'toneladas',
     showNavControls: true,
     defaultZoom: 4.35,
@@ -258,6 +263,13 @@ const COLUMN_ORDER_OPTIONS = [
   { label: 'Gráficos | Mapa | KPIs', value: 'charts-map-kpis' },
   { label: 'KPIs | Gráficos | Mapa', value: 'kpis-charts-map' },
 ];
+
+const CLASSIFICATION_OPTIONS: Array<{ label: string; value: ClassificationMethod }> = (
+  Object.keys(CLASSIFICATION_METHOD_LABELS) as ClassificationMethod[]
+).map((id) => ({
+  label: CLASSIFICATION_METHOD_LABELS[id],
+  value: id,
+}));
 
 const EditorDashboardBridge: React.FC<{
   fallbackCrop: CropItem;
@@ -356,12 +368,17 @@ export function createDashboardPuckConfig(
           },
           map: {
             type: 'object',
-            label: '4. Mapa & Paleta das Camadas',
+            label: '4. Mapa, Paleta & Classificação (Legenda)',
             objectFields: {
               colorPalette: {
                 type: 'select',
                 label: 'Paleta de Cores das Camadas',
                 options: PALETTE_OPTIONS,
+              },
+              classificationMethod: {
+                type: 'select',
+                label: 'Método da Legenda (Quebras)',
+                options: CLASSIFICATION_OPTIONS,
               },
               titlePrefix: { type: 'text', label: 'Título do Mapa (Visão Geral)' },
               titleColor: createColorField('Cor dos Títulos dos Mapas', '#0F172A'),

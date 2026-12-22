@@ -51,6 +51,9 @@ export const ContentProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setContent(next);
     try {
       const res = await saveSiteContent(next);
+      if (res.content) {
+        setContent(res.content);
+      }
       setSource(res.savedTo === 'api' ? 'api' : 'local');
       setStatusMessage(res.message);
     } catch (err) {

@@ -61,6 +61,18 @@ UF_BY_CODE = {
     "50": "MS", "51": "MT", "52": "GO", "53": "DF",
 }
 
+# Produtos excluídos para evitar dupla contagem (mantém apenas "Café (em grão) Total" = 2723)
+EXCLUDED_PRODUCT_IDS = {
+    "31619",  # Café (em grão) Arábica (subcategoria de Café Total)
+    "31620",  # Café (em grão) Canephora (subcategoria de Café Total)
+}
+
+# Produtos expressos em Mil frutos (e rendimento em Frutos/ha) na nota de rodapé do IBGE
+FRUIT_UNIT_PRODUCT_IDS = {
+    "2688",  # Abacaxi*
+    "2727",  # Coco-da-baía*
+}
+
 EMPTY_TOKENS = {"", "-", "..", "...", "X", None}
 
 CACHE_COLUMNS = [
@@ -69,6 +81,7 @@ CACHE_COLUMNS = [
     "cultura_id",
     "cultura_nome",
     "unidade_quantidade",
+    "unidade_rendimento",
     "codigo_ibge",
     "municipio",
     "uf",
@@ -77,7 +90,7 @@ CACHE_COLUMNS = [
     "area_plantada_ou_destinada_ha",
     "area_colhida_ha",
     "quantidade_produzida",
-    "rendimento_medio_kg_ha",
+    "rendimento_medio",
     "valor_producao_mil_reais",
 ]
 
@@ -127,6 +140,24 @@ def parse_numeric(val: object) -> float:
         return 0.0
 
 
+def get_product_units(product_id: str) -> Tuple[str, str]:
+    if str(product_id) in FRUIT_UNIT_PRODUCT_IDS:
+        return "Mil frutos", "Frutos/ha"
+    return "Toneladas", "kg/ha"
+
+
+def calc_truncated_yield(quantidade_produzida: float, area_colhida_ha: float) -> int:
+    """
+    Regra oficial IBGE/SUDENE para territórios agregados:
+      1) multiplica toneladas (ou mil frutos) por 1000
+      2) divide pela área colhida (ha)
+      3) trunca sem casas decimais
+    """
+    if area_colhida_ha <= 0 or quantidade_produzida <= 0:
+        return 0
+    return int((quantidade_produzida * 1000.0) / area_colhida_ha)
+
+
 def fetch_table_metadata(session: requests.Session, table_id: int) -> Tuple[List[int], List[Dict[str, str]]]:
     meta_url = f"https://servicodados.ibge.gov.br/api/v3/agregados/{table_id}/metadados"
     per_url = f"https://servicodados.ibge.gov.br/api/v3/agregados/{table_id}/periodos"
@@ -141,13 +172,14 @@ def fetch_table_metadata(session: requests.Session, table_id: int) -> Tuple[List
     for cl in meta.get("classificacoes", []):
         if int(cl["id"]) == classif_id:
             for cat in cl.get("categorias", []):
-                # Ignora código 0 ("Total")
-                if int(cat["id"]) == 0:
+                prod_id = str(cat["id"])
+                # Ignora código 0 ("Total") e subcategorias duplicadas (Café Arábica e Canephora)
+                if prod_id == "0" or prod_id in EXCLUDED_PRODUCT_IDS:
                     continue
                 nome_limpo = clean_crop_name(str(cat["nome"]))
                 products.append(
                     {
-                        "id": str(cat["id"]),
+                        "id": prod_id,
                         "nome_original": str(cat["nome"]),
                         "nome": nome_limpo,
                         "slug": slugify(nome_limpo),
@@ -206,16 +238,13 @@ def fetch_chunk(
 
     area_var_code = cfg["var_area_plantada"]
     by_muni: Dict[str, Dict[str, object]] = {}
-    unidade_qtd = "Toneladas"
+    unidade_qtd, unidade_rend = get_product_units(product["id"])
 
     # Pula índice 0 (cabeçalho descritivo do SIDRA)
     for row in payload[1:]:
         raw_val = row.get("V")
         val = parse_numeric(raw_val)
         var_code = str(row.get("D2C", ""))
-
-        if var_code == "214" and row.get("MN"):
-            unidade_qtd = str(row["MN"]).strip()
 
         if val == 0.0:
             continue
@@ -235,6 +264,7 @@ def fetch_chunk(
                 "cultura_id": product["slug"],
                 "cultura_nome": product["nome"],
                 "unidade_quantidade": unidade_qtd,
+                "unidade_rendimento": unidade_rend,
                 "codigo_ibge": cod_ibge,
                 "municipio": muni_clean,
                 "uf": uf,
@@ -243,7 +273,7 @@ def fetch_chunk(
                 "area_plantada_ou_destinada_ha": 0.0,
                 "area_colhida_ha": 0.0,
                 "quantidade_produzida": 0.0,
-                "rendimento_medio_kg_ha": 0.0,
+                "rendimento_medio": 0,
                 "valor_producao_mil_reais": 0.0,
             }
             by_muni[cod_ibge] = rec
@@ -254,16 +284,12 @@ def fetch_chunk(
             rec["area_colhida_ha"] = val
         elif var_code == "214":
             rec["quantidade_produzida"] = val
-            rec["unidade_quantidade"] = unidade_qtd
         elif var_code == "112":
-            rec["rendimento_medio_kg_ha"] = val
+            rec["rendimento_medio"] = int(val)
         elif var_code == "215":
             rec["valor_producao_mil_reais"] = val
 
     if by_muni:
-        # Garante unidade consistente em todas as linhas do mesmo chunk
-        for rec in by_muni.values():
-            rec["unidade_quantidade"] = unidade_qtd
         df_out = pd.DataFrame(list(by_muni.values()), columns=CACHE_COLUMNS)
     else:
         df_out = pd.DataFrame(columns=CACHE_COLUMNS)
@@ -279,24 +305,40 @@ def build_rankings_and_exports(df_all: pd.DataFrame, start_year: int, end_year: 
         print("Nenhum registro válido encontrado para exportar.")
         return
 
+    # Normaliza compatibilidade com caches antigos (garante unidade correta e coluna rendimento_medio)
+    if "rendimento_medio_kg_ha" in df_all.columns and "rendimento_medio" not in df_all.columns:
+        df_all = df_all.rename(columns={"rendimento_medio_kg_ha": "rendimento_medio"})
+    elif "rendimento_medio_kg_ha" in df_all.columns and "rendimento_medio" in df_all.columns:
+        df_all["rendimento_medio"] = df_all["rendimento_medio"].fillna(df_all["rendimento_medio_kg_ha"])
+        df_all = df_all.drop(columns=["rendimento_medio_kg_ha"])
+
+    # Remove subcategorias duplicadas do café mesmo se vierem de cache anterior
+    df_all = df_all[~df_all["cultura_cod_sidra"].astype(str).isin(EXCLUDED_PRODUCT_IDS)].copy()
+
+    # Corrige unidades oficiais (Abacaxi e Coco-da-baía -> Mil frutos / Frutos/ha)
+    units_series = df_all["cultura_cod_sidra"].astype(str).apply(get_product_units)
+    df_all["unidade_quantidade"] = [u[0] for u in units_series]
+    df_all["unidade_rendimento"] = [u[1] for u in units_series]
+
     # Padroniza tipos numéricos
     num_cols = [
         "area_plantada_ou_destinada_ha",
         "area_colhida_ha",
         "quantidade_produzida",
-        "rendimento_medio_kg_ha",
+        "rendimento_medio",
         "valor_producao_mil_reais",
     ]
     for col in num_cols:
         df_all[col] = pd.to_numeric(df_all[col], errors="coerce").fillna(0.0)
+    df_all["rendimento_medio"] = df_all["rendimento_medio"].astype(int)
     df_all["ano"] = df_all["ano"].astype(int)
     df_all["is_nordeste"] = df_all["is_nordeste"].astype(bool)
 
-    df_all = df_all.sort_values(["ano", "categoria", "cultura_nome", "codigo_ibge"]).reset_index(drop=True)
+    df_all = df_all[CACHE_COLUMNS].sort_values(["ano", "categoria", "cultura_nome", "codigo_ibge"]).reset_index(drop=True)
 
-    # 1. Base municipal consolidada (UTF-8 com BOM e ';' para abrir direto no Excel PT-BR)
+    # 1. Base municipal consolidada (UTF-8 BOM + ';' + decimal=',' para Excel PT-BR)
     consolidado_path = OUT_DIR / f"pam_municipal_consolidada_{start_year}_{end_year}.csv"
-    df_all.to_csv(consolidado_path, sep=";", index=False, encoding="utf-8-sig")
+    df_all.to_csv(consolidado_path, sep=";", decimal=",", index=False, encoding="utf-8-sig")
     print(f"\n[1/4] Base municipal consolidada salva em: {consolidado_path} ({len(df_all):,} linhas)")
 
     # 2. Ranking oficial do Nordeste no ano mais recente por representatividade na quantidade produzida
@@ -307,6 +349,7 @@ def build_rankings_and_exports(df_all: pd.DataFrame, start_year: int, end_year: 
         df_latest.groupby(["categoria", "cultura_cod_sidra", "cultura_id", "cultura_nome"], as_index=False)
         .agg(
             unidade_quantidade=("unidade_quantidade", "first"),
+            unidade_rendimento=("unidade_rendimento", "first"),
             producao_brasil=("quantidade_produzida", "sum"),
             valor_brasil_mil_reais=("valor_producao_mil_reais", "sum"),
             area_colhida_brasil_ha=("area_colhida_ha", "sum"),
@@ -341,6 +384,14 @@ def build_rankings_and_exports(df_all: pd.DataFrame, start_year: int, end_year: 
     ranking["municipios_produtores_ne"] = ranking["municipios_produtores_ne"].astype(int)
 
     ranking["ano_referencia"] = latest_year
+    ranking["rendimento_nordeste_trunc"] = ranking.apply(
+        lambda r: calc_truncated_yield(r["producao_nordeste"], r["area_colhida_nordeste_ha"]),
+        axis=1,
+    )
+    ranking["rendimento_brasil_trunc"] = ranking.apply(
+        lambda r: calc_truncated_yield(r["producao_brasil"], r["area_colhida_brasil_ha"]),
+        axis=1,
+    )
     ranking["representatividade_ne_qtd_pct"] = ranking.apply(
         lambda r: round((r["producao_nordeste"] / r["producao_brasil"]) * 100.0, 2)
         if r["producao_brasil"] > 0
@@ -372,9 +423,12 @@ def build_rankings_and_exports(df_all: pd.DataFrame, start_year: int, end_year: 
         "cultura_nome",
         "cultura_cod_sidra",
         "unidade_quantidade",
+        "unidade_rendimento",
         "representatividade_ne_qtd_pct",
         "producao_nordeste",
         "producao_brasil",
+        "rendimento_nordeste_trunc",
+        "rendimento_brasil_trunc",
         "representatividade_ne_valor_pct",
         "valor_nordeste_mil_reais",
         "valor_brasil_mil_reais",
@@ -385,19 +439,22 @@ def build_rankings_and_exports(df_all: pd.DataFrame, start_year: int, end_year: 
     ranking = ranking[rank_cols]
 
     ranking_path = OUT_DIR / f"ranking_nordeste_{latest_year}.csv"
-    ranking.to_csv(ranking_path, sep=";", index=False, encoding="utf-8-sig")
+    ranking.to_csv(ranking_path, sep=";", decimal=",", index=False, encoding="utf-8-sig")
     print(f"[2/4] Ranking completo do Nordeste ({latest_year}) salvo em: {ranking_path}")
 
     # 3. Top 10 Permanentes + Top 10 Temporárias
     top10 = ranking[ranking["ranking_ne_qtd"] <= 10].copy()
     top10_path = OUT_DIR / f"ranking_nordeste_top10_{latest_year}.csv"
-    top10.to_csv(top10_path, sep=";", index=False, encoding="utf-8-sig")
+    top10.to_csv(top10_path, sep=";", decimal=",", index=False, encoding="utf-8-sig")
     print(f"[3/4] Top 10 Permanentes + Temporárias ({latest_year}) salvo em: {top10_path}")
 
-    # 4. Resumo estadual do Nordeste (facilita conferência do mapa estadual da Página Inicial)
+    # 4. Resumo estadual do Nordeste (rendimento calculado por truncamento: TRUNC((qtd * 1000) / area_colhida))
     resumo_est = (
         df_all[df_all["is_nordeste"]]
-        .groupby(["ano", "uf", "categoria", "cultura_id", "cultura_nome", "unidade_quantidade"], as_index=False)
+        .groupby(
+            ["ano", "uf", "categoria", "cultura_id", "cultura_nome", "unidade_quantidade", "unidade_rendimento"],
+            as_index=False,
+        )
         .agg(
             area_plantada_ou_destinada_ha=("area_plantada_ou_destinada_ha", "sum"),
             area_colhida_ha=("area_colhida_ha", "sum"),
@@ -406,15 +463,13 @@ def build_rankings_and_exports(df_all: pd.DataFrame, start_year: int, end_year: 
             municipios_produtores=("codigo_ibge", "nunique"),
         )
     )
-    resumo_est["rendimento_medio_calculado_kg_ha"] = resumo_est.apply(
-        lambda r: round((r["quantidade_produzida"] * 1000.0) / r["area_colhida_ha"], 1)
-        if r["area_colhida_ha"] > 0
-        else 0.0,
+    resumo_est["rendimento_medio_trunc"] = resumo_est.apply(
+        lambda r: calc_truncated_yield(r["quantidade_produzida"], r["area_colhida_ha"]),
         axis=1,
     )
     resumo_est = resumo_est.sort_values(["ano", "uf", "valor_producao_mil_reais"], ascending=[False, True, False])
     resumo_path = OUT_DIR / f"resumo_estadual_nordeste_{start_year}_{end_year}.csv"
-    resumo_est.to_csv(resumo_path, sep=";", index=False, encoding="utf-8-sig")
+    resumo_est.to_csv(resumo_path, sep=";", decimal=",", index=False, encoding="utf-8-sig")
     print(f"[4/4] Resumo estadual do Nordeste salvo em: {resumo_path}")
 
     # Mostra prévia do Top 10 no terminal

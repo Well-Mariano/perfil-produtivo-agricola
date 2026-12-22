@@ -9,6 +9,8 @@ import {
   Scale,
   Tractor,
   Pencil,
+  Info,
+  X,
 } from 'lucide-react';
 import { useSiteContent } from '../../context/ContentContext';
 import { CropProductionMap, type MapColorPaletteId } from '../maps/CropProductionMap';
@@ -16,6 +18,7 @@ import { RankingBarChart } from '../charts/RankingBarChart';
 import type { AreaOfInterest, CropItem } from '../../types/pam';
 import { formatCompactBRL, formatNumber, formatPercent } from '../../utils/formatters';
 import { generateCropPalette } from '../../utils/colorPalette';
+import type { ClassificationMethod } from '../../utils/classification';
 
 export type DashboardTab = 'visao-geral' | 'por-estado' | 'comparativo';
 export type CompareArea = 'nacional' | AreaOfInterest;
@@ -75,6 +78,7 @@ export interface DashboardMapConfig {
   titleColor?: string;
   titleSize?: number;
   colorPalette?: MapColorPaletteId;
+  classificationMethod?: ClassificationMethod;
   unitLabel?: string;
   showNavControls?: boolean;
   defaultZoom?: number;
@@ -202,7 +206,19 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
 
   const showTabOverview = header?.showTabOverview ?? true;
   const showTabByState = header?.showTabByState ?? true;
-  const showTabCompare = header?.showTabCompare ?? true;
+  const showTabCompareGlobal = header?.showTabCompare ?? true;
+  const cropAllowsComparativo = crop.enableComparativo !== false;
+  const showTabCompare = showTabCompareGlobal && cropAllowsComparativo;
+  const comparativoDisabledReason =
+    crop.comparativoDisabledReason?.trim() ||
+    'Esta cultura foi incorporada recentemente à PAM/IBGE e ainda não possui série histórica anterior para análise comparativa.';
+
+  // Units per crop (Abacaxi & Coco-da-baía -> Mil frutos / frutos/ha; others -> Toneladas / kg/ha)
+  const isFruitUnit = crop.quantityUnit === 'mil_frutos';
+  const qtyUnitShort = isFruitUnit ? 'mil frutos' : 't';
+  const qtyUnitLong = isFruitUnit ? 'mil frutos' : 'toneladas';
+  const yieldUnitText = crop.yieldUnit || (isFruitUnit ? 'frutos/ha' : 'kg/ha');
+  const yieldUnitFull = isFruitUnit ? 'frutos por hectare' : 'quilogramas por hectare';
 
   const visibleTabs = useMemo(() => {
     const list: Array<{ id: DashboardTab; label: string }> = [];
@@ -247,12 +263,19 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
   const mapTitleColor = mapCfg?.titleColor || '#0F172A';
   const mapTitleSize = mapCfg?.titleSize ?? 15;
   const mapColorPalette: MapColorPaletteId = mapCfg?.colorPalette ?? 'auto-cultura';
-  const mapUnitLabel = mapCfg?.unitLabel || 'toneladas';
+  const mapClassificationMethod: ClassificationMethod = mapCfg?.classificationMethod ?? 'jenks';
+  const mapUnitLabel = isFruitUnit ? 'mil frutos' : (mapCfg?.unitLabel || 'toneladas');
   const showMapNavControls = mapCfg?.showNavControls ?? true;
   const mapDefaultZoom = mapCfg?.defaultZoom ?? 4.35;
 
-  const resolvedProdChartTitle = charts?.productionTitle || productionChartTitle || 'Destaque em produção (t)';
-  const resolvedYieldChartTitle = charts?.yieldTitle || yieldChartTitle || 'Destaques em Rendimentos (kg/ha)';
+  const defaultProdTitle = `Destaque em produção (${qtyUnitShort})`;
+  const defaultYieldTitle = `Destaques em Rendimentos (${yieldUnitText})`;
+  const resolvedProdChartTitle = isFruitUnit
+    ? defaultProdTitle
+    : charts?.productionTitle || productionChartTitle || defaultProdTitle;
+  const resolvedYieldChartTitle = isFruitUnit
+    ? defaultYieldTitle
+    : charts?.yieldTitle || yieldChartTitle || defaultYieldTitle;
   const chartBarColor =
     (charts?.useCropColor ?? true) && useCropPrimaryColor
       ? accentColor
@@ -270,8 +293,12 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
   const byStateMapTitlePrefix = byState?.mapTitlePrefix || resolvedMapTitlePrefix;
   const byStateZoom = byState?.defaultZoom ?? 4.0;
   const byStateShowNav = byState?.showNavControls ?? showMapNavControls;
-  const byStateProdChartTitle = byState?.productionChartTitle || resolvedProdChartTitle;
-  const byStateYieldChartTitle = byState?.yieldChartTitle || resolvedYieldChartTitle;
+  const byStateProdChartTitle = isFruitUnit
+    ? defaultProdTitle
+    : byState?.productionChartTitle || resolvedProdChartTitle;
+  const byStateYieldChartTitle = isFruitUnit
+    ? defaultYieldTitle
+    : byState?.yieldChartTitle || resolvedYieldChartTitle;
   const byStateTopCount = byState?.topCount ?? 5;
   const byStateShowNarrative = byState?.showNarrative ?? showNarrativeOverview;
 
@@ -282,7 +309,9 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
   const compareShowNational = compare?.showNationalArea ?? true;
   const compareDefaultArea: CompareArea = compare?.defaultArea ?? (compareShowNational ? 'nacional' : 'nordeste');
   const compareRankingTitle = compare?.rankingTitle || charts?.compareTitle || 'Ranking dos municípios';
-  const compareRankingSubtitle = compare?.rankingSubtitle || charts?.compareSubtitle || 'Por quantidade produzida (t)';
+  const compareRankingSubtitle = isFruitUnit
+    ? `Por quantidade produzida (${qtyUnitShort})`
+    : compare?.rankingSubtitle || charts?.compareSubtitle || 'Por quantidade produzida (t)';
   const compareTopCount = compare?.topCount ?? charts?.compareTopCount ?? 10;
   const compareShowProdKpi = compare?.showProdKpi ?? showKpiProd;
   const compareShowYieldKpi = compare?.showYieldKpi ?? showKpiYield;
@@ -311,11 +340,16 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
   const [compareYearA, setCompareYearA] = useState<number>(earliestYear);
   const [compareYearB, setCompareYearB] = useState<number>(latestYear);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [showCompareReasonBox, setShowCompareReasonBox] = useState(false);
 
   // Sync default compare area when changed in editor
   useEffect(() => {
     setCompareArea(compareDefaultArea);
   }, [compareDefaultArea]);
+
+  useEffect(() => {
+    setShowCompareReasonBox(false);
+  }, [crop.id]);
 
   useEffect(() => {
     if (!forcedTab && !visibleTabs.some((t) => t.id === internalTab)) {
@@ -328,7 +362,26 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
     return compareShowNational ? ['nacional', ...base] : base;
   }, [compareShowNational]);
 
-  const statsCurrent = crop.areaStats[area]?.[selectedYear] ?? crop.areaStats.nordeste[latestYear];
+  const fallbackZeroStats = useMemo(
+    () => ({
+      year: selectedYear,
+      productionTons: 0,
+      yieldKgHa: 0,
+      productionValueBRL: 0,
+      plantedAreaHa: 0,
+      harvestedAreaHa: 0,
+      nationalSharePct: 0,
+      nationalProductionTons: 0,
+      nationalYieldKgHa: 0,
+      nationalValueBRL: 0,
+    }),
+    [selectedYear]
+  );
+
+  const statsCurrent =
+    crop.areaStats?.[area]?.[selectedYear] ??
+    crop.areaStats?.nordeste?.[latestYear] ??
+    fallbackZeroStats;
 
   const filteredMunicipalities = useMemo(
     () =>
@@ -361,18 +414,18 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
         return {
           productionTons: ref.nationalProductionTons,
           yieldKgHa: ref.nationalYieldKgHa,
-          yieldLabel: kpis?.yieldLabel || 'Rendimento Nacional (Kg/ha)',
+          yieldLabel: kpis?.yieldLabel || `Rendimento Nacional (${yieldUnitText})`,
         };
       }
       const ref = crop.areaStats[compareArea]?.[y] ?? statsCurrent;
       return {
         productionTons: ref.productionTons,
         yieldKgHa: ref.yieldKgHa,
-        yieldLabel: kpis?.yieldLabel || `Rendimento ${AREA_LABELS[compareArea]} (Kg/ha)`,
+        yieldLabel: kpis?.yieldLabel || `Rendimento ${AREA_LABELS[compareArea]} (${yieldUnitText})`,
       };
     };
     return { a: getForYear(compareYearA), b: getForYear(compareYearB) };
-  }, [crop.areaStats, compareArea, compareYearA, compareYearB, statsCurrent, kpis?.yieldLabel]);
+  }, [crop.areaStats, compareArea, compareYearA, compareYearB, statsCurrent, kpis?.yieldLabel, yieldUnitText]);
 
   const stateRecordsYear = useMemo(
     () => crop.stateStats.filter((s) => s.year === selectedYear),
@@ -385,6 +438,9 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
   );
 
   const kpiValues = useMemo(() => {
+    const defaultProdKpiLabel = `Produção (${qtyUnitShort})`;
+    const resolvedProdKpiLabel = isFruitUnit ? defaultProdKpiLabel : kpis?.prodLabel || defaultProdKpiLabel;
+
     if (activeTab === 'por-estado') {
       if (selectedStateRecord) {
         const share =
@@ -392,40 +448,40 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
             ? (selectedStateRecord.productionValueBRL / statsCurrent.nationalValueBRL) * 100
             : 0;
         return {
-          prodLabel: kpis?.prodLabel || 'Produção (t)',
+          prodLabel: resolvedProdKpiLabel,
           prodValue: formatNumber(selectedStateRecord.productionTons),
-          yieldLabel: kpis?.yieldLabel || `Rendimento ${selectedStateRecord.ufName} (Kg/ha)`,
+          yieldLabel: kpis?.yieldLabel || `Rendimento ${selectedStateRecord.ufName} (${yieldUnitText})`,
           yieldValue: formatNumber(selectedStateRecord.yieldKgHa),
           valLabel: kpis?.valueLabel || `Valor da Produção (${selectedStateRecord.uf})`,
           valValue: formatCompactBRL(selectedStateRecord.productionValueBRL),
           shareLabel: kpis?.shareLabel || 'Representatividade Nacional do valor',
           shareValue: formatPercent(share, 1),
-          narrative: `Em ${selectedYear}, o estado de ${selectedStateRecord.ufName} produziu ${formatNumber(selectedStateRecord.productionTons)} toneladas de ${crop.name}, apresentando um rendimento médio de ${formatNumber(selectedStateRecord.yieldKgHa)} quilogramas por hectare.`,
+          narrative: `Em ${selectedYear}, o estado de ${selectedStateRecord.ufName} produziu ${formatNumber(selectedStateRecord.productionTons)} ${qtyUnitLong} de ${crop.name}, apresentando um rendimento médio de ${formatNumber(selectedStateRecord.yieldKgHa)} ${yieldUnitFull}.`,
         };
       }
       return {
-        prodLabel: kpis?.prodLabel || 'Produção (t)',
+        prodLabel: resolvedProdKpiLabel,
         prodValue: formatNumber(statsCurrent.nationalProductionTons),
-        yieldLabel: kpis?.yieldLabel || 'Rendimento Nacional (Kg/ha)',
+        yieldLabel: kpis?.yieldLabel || `Rendimento Nacional (${yieldUnitText})`,
         yieldValue: formatNumber(statsCurrent.nationalYieldKgHa),
         valLabel: kpis?.valueLabel || 'Valor da Produção Nacional',
         valValue: formatCompactBRL(statsCurrent.nationalValueBRL),
         shareLabel: kpis?.shareLabel || 'Representatividade Nacional do valor',
         shareValue: formatPercent(statsCurrent.nationalSharePct, 0),
-        narrative: `Em ${selectedYear}, a produção nacional de ${crop.name} foi de ${formatNumber(statsCurrent.nationalProductionTons)} toneladas, apresentando um rendimento de ${formatNumber(statsCurrent.nationalYieldKgHa)} quilogramas por hectare.`,
+        narrative: `Em ${selectedYear}, a produção nacional de ${crop.name} foi de ${formatNumber(statsCurrent.nationalProductionTons)} ${qtyUnitLong}, apresentando um rendimento de ${formatNumber(statsCurrent.nationalYieldKgHa)} ${yieldUnitFull}.`,
       };
     }
 
     return {
-      prodLabel: kpis?.prodLabel || 'Produção (t)',
+      prodLabel: resolvedProdKpiLabel,
       prodValue: formatNumber(statsCurrent.productionTons),
-      yieldLabel: kpis?.yieldLabel || `Rendimento do ${AREA_LABELS[area]} (Kg/ha)`,
+      yieldLabel: kpis?.yieldLabel || `Rendimento do ${AREA_LABELS[area]} (${yieldUnitText})`,
       yieldValue: formatNumber(statsCurrent.yieldKgHa),
       valLabel: kpis?.valueLabel || 'Valor da Produção',
       valValue: formatCompactBRL(statsCurrent.productionValueBRL),
       shareLabel: kpis?.shareLabel || 'Representatividade Nacional do valor',
       shareValue: formatPercent(statsCurrent.nationalSharePct, 0),
-      narrative: `Em ${selectedYear}, o recorte ${AREA_LABELS[area]} produziu ${formatNumber(statsCurrent.productionTons)} toneladas de ${crop.name}. Isso corresponde a ${formatPercent(statsCurrent.nationalSharePct, 2)} do total produzido nacionalmente, que chegou a ${formatNumber(statsCurrent.nationalProductionTons)} toneladas.`,
+      narrative: `Em ${selectedYear}, o recorte ${AREA_LABELS[area]} produziu ${formatNumber(statsCurrent.productionTons)} ${qtyUnitLong} de ${crop.name}. Isso corresponde a ${formatPercent(statsCurrent.nationalSharePct, 2)} do total produzido nacionalmente, que chegou a ${formatNumber(statsCurrent.nationalProductionTons)} ${qtyUnitLong}.`,
     };
   }, [
     activeTab,
@@ -434,6 +490,11 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
     selectedYear,
     area,
     crop.name,
+    isFruitUnit,
+    qtyUnitShort,
+    qtyUnitLong,
+    yieldUnitText,
+    yieldUnitFull,
     kpis?.prodLabel,
     kpis?.yieldLabel,
     kpis?.valueLabel,
@@ -577,6 +638,42 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
                 {tab.label}
               </button>
             ))}
+
+            {/* Discrete informative pill when Comparativo is intentionally removed for this crop */}
+            {showTabCompareGlobal && !cropAllowsComparativo && (
+              <div className="relative self-center pb-1 ml-1">
+                <button
+                  type="button"
+                  onClick={() => setShowCompareReasonBox((v) => !v)}
+                  title={comparativoDisabledReason}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/20 hover:bg-black/30 text-white/90 text-xs font-medium transition-colors"
+                >
+                  <Info className="w-3.5 h-3.5 shrink-0" />
+                  <span className="hidden sm:inline">Comparativo indisponível</span>
+                </button>
+
+                {showCompareReasonBox && (
+                  <div className="absolute left-0 top-full mt-2 z-50 w-80 max-w-[85vw] rounded-xl bg-white text-slate-800 shadow-2xl border border-slate-200 p-4 text-left">
+                    <div className="flex items-start justify-between gap-2 mb-1.5">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-900">
+                        <Info className="w-4 h-4 shrink-0" style={{ color: accentColor }} />
+                        Por que não há aba Comparativo?
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setShowCompareReasonBox(false)}
+                        className="text-slate-400 hover:text-slate-600"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      {comparativoDisabledReason}
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="flex items-center gap-4 text-xs sm:text-sm">
@@ -857,8 +954,10 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
                   onSelectUf={activeTab === 'por-estado' ? (uf) => setSelectedUf(uf) : undefined}
                   yearLabel={String(selectedYear)}
                   unitLabel={mapUnitLabel}
+                  yieldUnitLabel={yieldUnitText}
                   accentColor={accentColor}
                   colorPalette={mapColorPalette}
+                  classificationMethod={mapClassificationMethod}
                   showNavControls={activeTab === 'por-estado' ? byStateShowNav : showMapNavControls}
                   defaultZoom={activeTab === 'por-estado' ? byStateZoom : mapDefaultZoom}
                   heightClass="h-[460px] md:h-auto md:flex-1 md:min-h-[600px] xl:min-h-0"
@@ -907,7 +1006,7 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
                 title={activeTab === 'por-estado' ? byStateProdChartTitle : resolvedProdChartTitle}
                 data={productionChartData}
                 color={chartBarColor}
-                unit="t"
+                unit={qtyUnitShort}
                 fillHeight
                 cardBackgroundColor={cardBackgroundColor}
                 titleColor={chartTitleColor}
@@ -917,7 +1016,7 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
                 title={activeTab === 'por-estado' ? byStateYieldChartTitle : resolvedYieldChartTitle}
                 data={yieldChartData}
                 color={chartBarColor}
-                unit="kg/ha"
+                unit={yieldUnitText}
                 fillHeight
                 cardBackgroundColor={cardBackgroundColor}
                 titleColor={chartTitleColor}
@@ -937,6 +1036,22 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
               >
                 {resolvedSourceFooter}
               </p>
+            </div>
+          </div>
+        ) : !cropAllowsComparativo ? (
+          /* Informative empty state if Comparativo is disabled for this crop (e.g., inside editor preview) */
+          <div className="h-full min-h-[380px] flex items-center justify-center p-6">
+            <div className="max-w-lg w-full bg-white rounded-2xl border border-slate-200 shadow-sm p-7 text-center space-y-3">
+              <div
+                className="w-12 h-12 rounded-full mx-auto flex items-center justify-center text-white"
+                style={{ backgroundColor: accentColor }}
+              >
+                <Info className="w-6 h-6" />
+              </div>
+              <h2 className="text-lg font-bold text-slate-900">
+                Comparativo indisponível para {crop.name}
+              </h2>
+              <p className="text-sm text-slate-600 leading-relaxed">{comparativoDisabledReason}</p>
             </div>
           </div>
         ) : (
@@ -984,7 +1099,7 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
                   {compareShowProdKpi &&
                     renderKpiCard(
                       <Scale className="w-8 h-8" />,
-                      kpis?.prodLabel || 'Produção (t)',
+                      isFruitUnit ? `Produção (${qtyUnitShort})` : kpis?.prodLabel || 'Produção (t)',
                       formatNumber(compareKpis.a.productionTons)
                     )}
                   {compareShowYieldKpi &&
@@ -1000,7 +1115,7 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
                 subtitle={`${compareRankingSubtitle} (${compareYearA})`}
                 data={compareChartA}
                 color={chartBarColor}
-                unit="t"
+                unit={qtyUnitShort}
                 fillHeight
                 cardBackgroundColor={cardBackgroundColor}
                 titleColor={chartTitleColor}
@@ -1059,8 +1174,10 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
                   yearALabel={String(compareYearA)}
                   yearBLabel={String(compareYearB)}
                   unitLabel={mapUnitLabel}
+                  yieldUnitLabel={yieldUnitText}
                   accentColor={accentColor}
                   colorPalette={mapColorPalette}
+                  classificationMethod={mapClassificationMethod}
                   showNavControls={false}
                   defaultZoom={compareZoom}
                   defaultSwipeActive={compareDefaultSwipe}
@@ -1105,7 +1222,7 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
                   {compareShowProdKpi &&
                     renderKpiCard(
                       <Scale className="w-8 h-8" />,
-                      kpis?.prodLabel || 'Produção (t)',
+                      isFruitUnit ? `Produção (${qtyUnitShort})` : kpis?.prodLabel || 'Produção (t)',
                       formatNumber(compareKpis.b.productionTons)
                     )}
                   {compareShowYieldKpi &&
@@ -1121,7 +1238,7 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
                 subtitle={`${compareRankingSubtitle} (${compareYearB})`}
                 data={compareChartB}
                 color={chartBarColor}
-                unit="t"
+                unit={qtyUnitShort}
                 fillHeight
                 cardBackgroundColor={cardBackgroundColor}
                 titleColor={chartTitleColor}

@@ -39,8 +39,8 @@ async function run() {
 
     for (const c of culturas) {
       await client.query(
-        `INSERT INTO culturas (id, nome, categoria, ranking, cor_hex, imagem_url, texto_hover, nome_cientifico, caracteristicas, atualizado_em)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,NOW())
+        `INSERT INTO culturas (id, nome, categoria, ranking, cor_hex, imagem_url, texto_hover, nome_cientifico, caracteristicas, fonte_cultura_id, atualizado_em)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$1,NOW())
          ON CONFLICT (id) DO UPDATE SET
            nome = EXCLUDED.nome,
            categoria = EXCLUDED.categoria,
@@ -50,6 +50,7 @@ async function run() {
            texto_hover = CASE WHEN EXCLUDED.texto_hover <> '' THEN EXCLUDED.texto_hover ELSE culturas.texto_hover END,
            nome_cientifico = CASE WHEN EXCLUDED.nome_cientifico <> '' THEN EXCLUDED.nome_cientifico ELSE culturas.nome_cientifico END,
            caracteristicas = CASE WHEN EXCLUDED.caracteristicas <> '' THEN EXCLUDED.caracteristicas ELSE culturas.caracteristicas END,
+           fonte_cultura_id = CASE WHEN culturas.fonte_cultura_id = '' THEN EXCLUDED.fonte_cultura_id ELSE culturas.fonte_cultura_id END,
            atualizado_em = NOW()`,
         [c.id, c.nome, c.categoria, c.ranking, c.cor_hex, c.imagem_url, c.texto_hover, c.nome_cientifico, c.caracteristicas]
       );

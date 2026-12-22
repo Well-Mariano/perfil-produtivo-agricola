@@ -60,7 +60,7 @@ const crops = culturas.map((c) => {
     stateMap.set(key, prev);
   }
   for (const s of stateMap.values()) {
-    s.yieldKgHa = s.harvestedAreaHa > 0 ? Math.round((s.productionTons * 1000) / s.harvestedAreaHa) : 0;
+    s.yieldKgHa = s.harvestedAreaHa > 0 ? Math.trunc((s.productionTons * 1000) / s.harvestedAreaHa) : 0;
   }
   for (const e of myEstExtra) {
     const key = `${e.uf}_${e.ano}`;
@@ -108,9 +108,9 @@ const crops = culturas.map((c) => {
       const val = matching.reduce((acc, r) => acc + r.valor_brl, 0);
       const planted = matching.reduce((acc, r) => acc + r.area_plantada_ha, 0);
       const harvested = matching.reduce((acc, r) => acc + r.area_colhida_ha, 0);
-      const yieldKgHa = harvested > 0 ? Math.round((prod * 1000) / harvested) : 0;
+      const yieldKgHa = harvested > 0 ? Math.trunc((prod * 1000) / harvested) : 0;
       const nat = natByYear.get(year) ?? { prod, val, harv: harvested };
-      const natYield = nat.harv > 0 ? Math.round((nat.prod * 1000) / nat.harv) : yieldKgHa;
+      const natYield = nat.harv > 0 ? Math.trunc((nat.prod * 1000) / nat.harv) : yieldKgHa;
       const share = nat.val > 0 ? Math.min(100, Number(((val / nat.val) * 100).toFixed(2))) : 0;
 
       areaStats[area][year] = {
@@ -144,7 +144,7 @@ const crops = culturas.map((c) => {
         year: p.ano,
         areas,
         productionTons: Math.round(p.producao_t),
-        yieldKgHa: Math.round(p.rendimento_kg_ha),
+        yieldKgHa: Math.trunc(p.rendimento_kg_ha),
         productionValueBRL: Math.round(p.valor_brl),
         plantedAreaHa: Math.round(p.area_plantada_ha),
         harvestedAreaHa: Math.round(p.area_colhida_ha),
@@ -164,6 +164,7 @@ const crops = culturas.map((c) => {
     scientificName: c.nome_cientifico,
     characteristics: c.caracteristicas,
     accentColor: c.cor_hex,
+    sourceCropId: c.id,
     areaStats,
     stateStats,
     municipalityStats,

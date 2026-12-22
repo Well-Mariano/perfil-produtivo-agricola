@@ -202,6 +202,7 @@ export const DEFAULT_DASHBOARD_LAYOUT: PuckData = {
           titleColor: '#0F172A',
           titleSize: 15,
           colorPalette: 'auto-cultura',
+          classificationMethod: 'jenks',
           unitLabel: 'toneladas',
           showNavControls: true,
           defaultZoom: 4.35,

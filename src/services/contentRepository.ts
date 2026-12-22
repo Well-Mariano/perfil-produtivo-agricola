@@ -1,6 +1,6 @@
 import { DEFAULT_DASHBOARD_LAYOUT, DEFAULT_HOME_LAYOUT } from '../data/defaultLayouts';
 import { DEFAULT_CROPS } from '../data/defaultPamData';
-import type { PersistenceMode, SiteContent } from '../types/pam';
+import type { DbCropOption, PersistenceMode, SiteContent } from '../types/pam';
 
 const LOCAL_STORAGE_KEY = 'sudene_perfil_produtivo_content_v1';
 const API_BASE_URL = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ?? '';
@@ -82,7 +82,37 @@ export async function loadSiteContent(): Promise<{ content: SiteContent; source:
   return { content: getDefaultSiteContent(), source: 'default' };
 }
 
-export async function saveSiteContent(content: SiteContent): Promise<{ savedTo: 'api' | 'local'; message: string }> {
+export async function fetchAvailableDbCrops(): Promise<{
+  connected: boolean;
+  storage: 'postgresql' | 'file' | 'local';
+  items: DbCropOption[];
+}> {
+  if (!API_BASE_URL) {
+    return { connected: false, storage: 'local', items: [] };
+  }
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/db-crops`, { cache: 'no-store' });
+    if (!res.ok) {
+      return { connected: false, storage: 'local', items: [] };
+    }
+    const data = (await res.json()) as {
+      ok?: boolean;
+      storage?: 'postgresql' | 'file';
+      items?: DbCropOption[];
+    };
+    return {
+      connected: Boolean(data?.ok),
+      storage: data?.storage === 'postgresql' ? 'postgresql' : 'file',
+      items: Array.isArray(data?.items) ? data.items : [],
+    };
+  } catch {
+    return { connected: false, storage: 'local', items: [] };
+  }
+}
+
+export async function saveSiteContent(
+  content: SiteContent
+): Promise<{ savedTo: 'api' | 'local'; message: string; content?: SiteContent }> {
   const payload: SiteContent = {
     ...content,
     updatedAt: new Date().toISOString(),
@@ -104,7 +134,29 @@ export async function saveSiteContent(content: SiteContent): Promise<{ savedTo: 
     if (!res.ok) {
       throw new Error(`Falha ao salvar no servidor (${res.status})`);
     }
-    return { savedTo: 'api', message: 'Alterações publicadas no servidor com sucesso!' };
+    const json = (await res.json().catch(() => null)) as {
+      storage?: string;
+      content?: Partial<SiteContent>;
+    } | null;
+
+    let refreshed: SiteContent | undefined;
+    if (json?.content && Array.isArray(json.content.crops)) {
+      refreshed = normalizeLoadedContent(json.content);
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(refreshed));
+      } catch {
+        // ignore quota errors
+      }
+    }
+
+    return {
+      savedTo: 'api',
+      message:
+        json?.storage === 'postgresql'
+          ? 'Alterações salvas no PostgreSQL e dados da cultura sincronizados!'
+          : 'Alterações publicadas no servidor com sucesso!',
+      content: refreshed,
+    };
   }
 
   return {

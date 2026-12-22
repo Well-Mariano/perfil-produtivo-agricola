@@ -1,353 +1,344 @@
-﻿ano;uf;categoria;cultura_id;cultura_nome;unidade_quantidade;area_plantada_ou_destinada_ha;area_colhida_ha;quantidade_produzida;valor_producao_mil_reais;municipios_produtores;rendimento_medio_calculado_kg_ha
-2025;AL;temporaria;cana-de-acucar;Cana-de-açúcar;Toneladas;265573.0;265573.0;16332258.0;2284878.0;59;61498.2
-2025;AL;temporaria;mandioca;Mandioca;Toneladas;37994.0;37992.0;526517.0;551631.0;99;13858.6
-2025;AL;permanente;banana-cacho;Banana (cacho);Toneladas;10228.0;10223.0;110012.0;365839.0;77;10761.2
-2025;AL;permanente;laranja;Laranja;Toneladas;8408.0;8403.0;94041.0;195734.0;64;11191.4
-2025;AL;temporaria;fumo-em-folha;Fumo (em folha);Toneladas;13643.0;13643.0;44039.0;182781.0;17;3228.0
-2025;AL;temporaria;abacaxi;Abacaxi;Toneladas;2954.0;2940.0;60832.0;161954.0;50;20691.2
-2025;AL;temporaria;inhame;Inhame;Toneladas;2208.0;2208.0;23519.0;148325.0;61;10651.7
-2025;AL;temporaria;milho-em-grao;Milho (em grão);Toneladas;55518.0;44233.0;115621.0;124806.0;80;2613.9
-2025;AL;temporaria;batata-doce;Batata-doce;Toneladas;4393.0;4388.0;43828.0;105400.0;83;9988.1
-2025;AL;permanente;coco-da-baia;Coco-da-baía;Toneladas;17899.0;17899.0;79725.0;98950.0;76;4454.2
-2025;AL;temporaria;feijao-em-grao;Feijão (em grão);Toneladas;25429.0;20142.0;13497.0;52271.0;88;670.1
-2025;AL;permanente;maracuja;Maracujá;Toneladas;1389.0;1389.0;15041.0;51454.0;62;10828.7
-2025;AL;temporaria;melancia;Melancia;Toneladas;1502.0;1502.0;28414.0;46682.0;61;18917.4
-2025;AL;temporaria;milho-verde;Milho verde;Toneladas;8050.0;8010.0;19083.0;42912.0;74;2382.4
-2025;AL;temporaria;alface;Alface;Toneladas;534.0;534.0;9201.0;42427.0;80;17230.3
-2025;AL;temporaria;tomate;Tomate;Toneladas;239.0;239.0;12222.0;38684.0;28;51138.1
-2025;AL;permanente;mamao;Mamão;Toneladas;600.0;600.0;14538.0;33611.0;49;24230.0
-2025;AL;permanente;graviola;Graviola;Toneladas;607.0;604.0;8734.0;22808.0;36;14460.3
-2025;AL;temporaria;arroz-em-casca;Arroz (em casca);Toneladas;1999.0;1999.0;13874.0;21523.0;4;6940.5
-2025;AL;temporaria;amendoim-em-casca;Amendoim (em casca);Toneladas;2402.0;2402.0;5076.0;19682.0;31;2113.2
-2025;AL;permanente;manga;Manga;Toneladas;1291.0;1291.0;10066.0;18846.0;83;7797.1
-2025;AL;temporaria;abobora;Abóbora;Toneladas;698.0;698.0;7013.0;16415.0;71;10047.3
-2025;AL;temporaria;soja-em-grao;Soja (em grão);Toneladas;2260.0;2260.0;7987.0;16021.0;8;3534.1
-2025;AL;temporaria;melao;Melão;Toneladas;157.0;157.0;4166.0;10880.0;7;26535.0
-2025;AL;permanente;limao;Limão;Toneladas;625.0;625.0;3692.0;10561.0;57;5907.2
-2025;AL;permanente;pimenta-do-reino;Pimenta-do-reino;Toneladas;155.0;155.0;385.0;9556.0;21;2483.9
-2025;AL;permanente;acerola;Acerola;Toneladas;493.0;493.0;3333.0;8995.0;74;6760.6
-2025;AL;permanente;goiaba;Goiaba;Toneladas;374.0;373.0;2828.0;8512.0;61;7581.8
-2025;AL;permanente;abacate;Abacate;Toneladas;119.0;119.0;1036.0;3881.0;27;8705.9
-2025;AL;temporaria;fava-em-grao;Fava (em grão);Toneladas;579.0;579.0;541.0;3870.0;33;934.4
-2025;AL;permanente;tangerina;Tangerina;Toneladas;126.0;126.0;1328.0;3818.0;11;10539.7
-2025;AL;permanente;castanha-de-caju;Castanha de caju;Toneladas;691.0;691.0;701.0;3013.0;52;1014.5
-2025;AL;temporaria;pimentao;Pimentão;Toneladas;122.0;122.0;674.0;2756.0;35;5524.6
-2025;AL;temporaria;sorgo-em-grao;Sorgo (em grão);Toneladas;483.0;448.0;1021.0;664.0;2;2279.0
-2025;AL;permanente;acai;Açaí;Toneladas;72.0;72.0;139.0;443.0;5;1930.6
-2025;AL;temporaria;repolho;Repolho;Toneladas;7.0;7.0;83.0;237.0;5;11857.1
-2025;AL;temporaria;cebola;Cebola;Toneladas;4.0;4.0;40.0;153.0;1;10000.0
-2025;AL;permanente;cacau-em-amendoa;Cacau (em amêndoa);Toneladas;12.0;12.0;13.0;144.0;3;1083.3
-2025;AL;permanente;cafe-em-grao-canephora;Café (em grão) Canephora;Toneladas;2.0;2.0;4.0;100.0;1;2000.0
-2025;AL;permanente;cafe-em-grao-total;Café (em grão) Total;Toneladas;2.0;2.0;4.0;100.0;1;2000.0
-2025;AL;permanente;cupuacu;Cupuaçu;Toneladas;9.0;9.0;32.0;96.0;1;3555.6
-2025;AL;temporaria;cenoura;Cenoura;Toneladas;1.0;1.0;30.0;75.0;1;30000.0
-2025;AL;temporaria;algodao-herbaceo-em-caroco;Algodão herbáceo (em caroço);Toneladas;34.0;34.0;21.0;38.0;4;617.6
-2025;BA;temporaria;soja-em-grao;Soja (em grão);Toneladas;2086678.0;2086678.0;8603104.0;16548254.0;24;4122.9
-2025;BA;temporaria;algodao-herbaceo-em-caroco;Algodão herbáceo (em caroço);Toneladas;407000.0;407000.0;1830972.0;7850351.0;33;4498.7
-2025;BA;permanente;cafe-em-grao-total;Café (em grão) Total;Toneladas;124362.0;124362.0;279707.0;6913029.0;138;2249.1
-2025;BA;permanente;cacau-em-amendoa;Cacau (em amêndoa);Toneladas;427424.0;427405.0;137567.0;5797878.0;116;321.9
-2025;BA;permanente;cafe-em-grao-canephora;Café (em grão) Canephora;Toneladas;47302.0;47302.0;187268.0;4230583.0;57;3959.0
-2025;BA;temporaria;milho-em-grao;Milho (em grão);Toneladas;652724.0;596969.0;2997288.0;2932387.0;354;5020.8
-2025;BA;permanente;cafe-em-grao-arabica;Café (em grão) Arábica;Toneladas;77060.0;77060.0;92439.0;2682446.0;82;1199.6
-2025;BA;permanente;banana-cacho;Banana (cacho);Toneladas;67853.0;67841.0;911996.0;2137127.0;347;13443.1
-2025;BA;permanente;manga;Manga;Toneladas;37545.0;37528.0;867170.0;1942607.0;118;23107.3
-2025;BA;temporaria;batata-inglesa;Batata-inglesa;Toneladas;9579.0;9579.0;437305.0;1050995.0;5;45652.5
-2025;BA;temporaria;tomate;Tomate;Toneladas;5811.0;5711.0;310348.0;947623.0;110;54342.1
-2025;BA;permanente;maracuja;Maracujá;Toneladas;21033.0;21031.0;350767.0;856155.0;218;16678.6
-2025;BA;temporaria;cana-de-acucar;Cana-de-açúcar;Toneladas;76944.0;76237.0;5635664.0;807474.0;200;73923.0
-2025;BA;permanente;uva;Uva;Toneladas;3644.0;3643.0;115860.0;796338.0;16;31803.5
-2025;BA;permanente;laranja;Laranja;Toneladas;52675.0;52675.0;698116.0;750616.0;168;13253.3
-2025;BA;temporaria;cebola;Cebola;Toneladas;7651.0;7651.0;302967.0;743605.0;55;39598.4
-2025;BA;temporaria;mandioca;Mandioca;Toneladas;110090.0;109903.0;951170.0;689323.0;391;8654.6
-2025;BA;permanente;graviola;Graviola;Toneladas;3759.0;3759.0;136785.0;579505.0;36;36388.7
-2025;BA;temporaria;feijao-em-grao;Feijão (em grão);Toneladas;296653.0;277407.0;127283.0;472508.0;365;458.8
-2025;BA;permanente;mamao;Mamão;Toneladas;8904.0;8901.0;319184.0;471623.0;106;35859.3
-2025;BA;permanente;sisal-ou-agave-fibra;Sisal ou agave (fibra);Toneladas;94664.0;94364.0;90064.0;372083.0;49;954.4
-2025;BA;temporaria;morango;Morango;Toneladas;686.0;686.0;28599.0;364358.0;13;41689.5
-2025;BA;temporaria;melancia;Melancia;Toneladas;16356.0;16223.0;338054.0;266205.0;182;20837.9
-2025;BA;permanente;pimenta-do-reino;Pimenta-do-reino;Toneladas;2950.0;2950.0;9562.0;246068.0;48;3241.4
-2025;BA;permanente;coco-da-baia;Coco-da-baía;Toneladas;37345.0;37342.0;363797.0;237955.0;181;9742.3
-2025;BA;temporaria;cenoura;Cenoura;Toneladas;1317.0;1317.0;39776.0;205423.0;32;30202.0
-2025;BA;temporaria;pimentao;Pimentão;Toneladas;864.0;864.0;20185.0;197114.0;42;23362.3
-2025;BA;temporaria;fumo-em-folha;Fumo (em folha);Toneladas;7026.0;7026.0;9897.0;176863.0;32;1408.6
-2025;BA;temporaria;mamona-baga;Mamona (baga);Toneladas;46798.0;46796.0;41178.0;164292.0;70;879.9
-2025;BA;temporaria;milho-verde;Milho verde;Toneladas;2005.0;1995.0;20755.0;156586.0;48;10403.5
-2025;BA;temporaria;chuchu;Chuchu;Toneladas;657.0;657.0;33882.0;146349.0;23;51570.8
-2025;BA;temporaria;melao;Melão;Toneladas;3923.0;3923.0;93813.0;144023.0;19;23913.6
-2025;BA;temporaria;alface;Alface;Toneladas;553.0;553.0;11271.0;139925.0;102;20381.6
-2025;BA;permanente;goiaba;Goiaba;Toneladas;2218.0;2218.0;48100.0;125803.0;71;21686.2
-2025;BA;permanente;limao;Limão;Toneladas;6842.0;6802.0;86796.0;121466.0;83;12760.4
-2025;BA;temporaria;repolho;Repolho;Toneladas;706.0;706.0;36818.0;113958.0;15;52150.1
-2025;BA;temporaria;abobora;Abóbora;Toneladas;9061.0;9061.0;58221.0;112861.0;105;6425.4
-2025;BA;temporaria;abacaxi;Abacaxi;Toneladas;2451.0;2451.0;39774.0;98552.0;105;16227.7
-2025;BA;permanente;borracha-latex-coagulado;Borracha (látex coagulado);Toneladas;23690.0;23690.0;26168.0;90757.0;50;1104.6
-2025;BA;temporaria;sorgo-em-grao;Sorgo (em grão);Toneladas;62829.0;62828.0;119703.0;85827.0;59;1905.2
-2025;BA;temporaria;alho;Alho;Toneladas;697.0;697.0;8228.0;76359.0;15;11804.9
-2025;BA;temporaria;batata-doce;Batata-doce;Toneladas;1501.0;1501.0;17989.0;44304.0;84;11984.7
-2025;BA;permanente;guarana-semente;Guaraná (semente);Toneladas;5479.0;5479.0;1683.0;40941.0;24;307.2
-2025;BA;temporaria;trigo-em-grao;Trigo (em grão);Toneladas;6086.0;6086.0;33660.0;40440.0;6;5530.7
-2025;BA;permanente;tangerina;Tangerina;Toneladas;1593.0;1593.0;19406.0;31128.0;44;12182.0
-2025;BA;temporaria;amendoim-em-casca;Amendoim (em casca);Toneladas;4160.0;4150.0;5445.0;28700.0;98;1312.0
-2025;BA;permanente;dende-cacho-de-coco;Dendê (cacho de coco);Toneladas;12641.0;12641.0;43033.0;27590.0;25;3404.2
-2025;BA;temporaria;inhame;Inhame;Toneladas;394.0;394.0;4561.0;18057.0;7;11576.1
-2025;BA;permanente;castanha-de-caju;Castanha de caju;Toneladas;18170.0;18161.0;4647.0;17693.0;54;255.9
-2025;BA;permanente;palmito;Palmito;Toneladas;3245.0;3245.0;8660.0;14584.0;41;2668.7
-2025;BA;permanente;acai;Açaí;Toneladas;1691.0;1691.0;5448.0;12146.0;28;3221.8
-2025;BA;permanente;abacate;Abacate;Toneladas;619.0;619.0;5860.0;10604.0;74;9466.9
-2025;BA;permanente;urucum-semente;Urucum (semente);Toneladas;1928.0;1928.0;1949.0;9241.0;33;1010.9
-2025;BA;permanente;acerola;Acerola;Toneladas;265.0;265.0;1794.0;5419.0;11;6769.8
-2025;BA;temporaria;arroz-em-casca;Arroz (em casca);Toneladas;492.0;492.0;698.0;2012.0;21;1418.7
-2025;BA;permanente;caqui;Caqui;Toneladas;25.0;25.0;255.0;1109.0;2;10200.0
-2025;BA;permanente;azeitona;Azeitona;Toneladas;4.0;4.0;5.0;29.0;4;1250.0
-2025;CE;permanente;banana-cacho;Banana (cacho);Toneladas;38227.0;38227.0;495641.0;856969.0;161;12965.7
-2025;CE;permanente;maracuja;Maracujá;Toneladas;6952.0;6951.0;169627.0;742814.0;72;24403.3
-2025;CE;temporaria;tomate;Tomate;Toneladas;2737.0;2737.0;205796.0;722483.0;78;75190.4
-2025;CE;temporaria;mandioca;Mandioca;Toneladas;90230.0;90230.0;962700.0;571362.0;174;10669.4
-2025;CE;permanente;coco-da-baia;Coco-da-baía;Toneladas;43796.0;43796.0;587252.0;455716.0;143;13408.8
-2025;CE;temporaria;milho-em-grao;Milho (em grão);Toneladas;581018.0;581018.0;277278.0;364760.0;183;477.2
-2025;CE;permanente;castanha-de-caju;Castanha de caju;Toneladas;286637.0;286569.0;69319.0;361340.0;162;241.9
-2025;CE;temporaria;feijao-em-grao;Feijão (em grão);Toneladas;336854.0;335125.0;59711.0;336946.0;183;178.2
-2025;CE;temporaria;batata-doce;Batata-doce;Toneladas;9123.0;9123.0;185694.0;292138.0;106;20354.5
-2025;CE;temporaria;pimentao;Pimentão;Toneladas;2029.0;2029.0;72500.0;234446.0;60;35731.9
-2025;CE;permanente;mamao;Mamão;Toneladas;1714.0;1714.0;119007.0;217970.0;102;69432.3
-2025;CE;permanente;acerola;Acerola;Toneladas;3817.0;3817.0;70918.0;216133.0;110;18579.5
-2025;CE;temporaria;melao;Melão;Toneladas;4221.0;4221.0;120841.0;207200.0;15;28628.5
-2025;CE;temporaria;cana-de-acucar;Cana-de-açúcar;Toneladas;8876.0;8876.0;565559.0;139547.0;113;63717.8
-2025;CE;permanente;abacate;Abacate;Toneladas;2000.0;2000.0;47132.0;132390.0;31;23566.0
-2025;CE;temporaria;melancia;Melancia;Toneladas;2693.0;2693.0;66964.0;108463.0;82;24865.9
-2025;CE;temporaria;alface;Alface;Toneladas;1275.0;1275.0;33031.0;107537.0;70;25906.7
-2025;CE;temporaria;fava-em-grao;Fava (em grão);Toneladas;15904.0;15897.0;5906.0;71682.0;99;371.5
-2025;CE;temporaria;milho-verde;Milho verde;Toneladas;4872.0;4872.0;150216.0;69065.0;51;30832.5
-2025;CE;permanente;manga;Manga;Toneladas;4118.0;4118.0;41352.0;65864.0;167;10041.8
-2025;CE;permanente;goiaba;Goiaba;Toneladas;1543.0;1543.0;25906.0;65196.0;88;16789.4
-2025;CE;permanente;limao;Limão;Toneladas;1612.0;1612.0;30561.0;59101.0;58;18958.4
-2025;CE;temporaria;soja-em-grao;Soja (em grão);Toneladas;3944.0;3944.0;14542.0;32043.0;9;3687.1
-2025;CE;temporaria;arroz-em-casca;Arroz (em casca);Toneladas;5582.0;5582.0;20170.0;30225.0;73;3613.4
-2025;CE;temporaria;abobora;Abóbora;Toneladas;2449.0;2449.0;18205.0;28614.0;132;7433.6
-2025;CE;temporaria;morango;Morango;Toneladas;14.0;14.0;559.0;22128.0;2;39928.6
-2025;CE;temporaria;cenoura;Cenoura;Toneladas;356.0;356.0;8671.0;19854.0;11;24356.7
-2025;CE;permanente;cafe-em-grao-total;Café (em grão) Total;Toneladas;1299.0;1299.0;615.0;19320.0;18;473.4
-2025;CE;permanente;cafe-em-grao-arabica;Café (em grão) Arábica;Toneladas;1271.0;1271.0;598.0;19017.0;18;470.5
-2025;CE;permanente;laranja;Laranja;Toneladas;962.0;962.0;8971.0;13290.0;57;9325.4
-2025;CE;temporaria;algodao-herbaceo-em-caroco;Algodão herbáceo (em caroço);Toneladas;3101.0;3046.0;3487.0;12764.0;61;1144.8
-2025;CE;temporaria;chuchu;Chuchu;Toneladas;111.0;111.0;8989.0;11116.0;7;80982.0
-2025;CE;permanente;graviola;Graviola;Toneladas;153.0;153.0;1573.0;8743.0;33;10281.0
-2025;CE;temporaria;abacaxi;Abacaxi;Toneladas;71.0;71.0;1201.0;8271.0;5;16915.5
-2025;CE;permanente;cacau-em-amendoa;Cacau (em amêndoa);Toneladas;80.0;67.0;124.0;7688.0;6;1850.7
-2025;CE;temporaria;cebola;Cebola;Toneladas;121.0;121.0;2650.0;5476.0;10;21900.8
-2025;CE;permanente;tangerina;Tangerina;Toneladas;376.0;376.0;3779.0;4958.0;21;10050.5
-2025;CE;temporaria;amendoim-em-casca;Amendoim (em casca);Toneladas;589.0;589.0;565.0;4619.0;25;959.3
-2025;CE;permanente;acai;Açaí;Toneladas;50.0;50.0;746.0;4071.0;10;14920.0
-2025;CE;permanente;urucum-semente;Urucum (semente);Toneladas;208.0;207.0;266.0;3772.0;32;1285.0
-2025;CE;permanente;uva;Uva;Toneladas;29.0;29.0;574.0;3436.0;8;19793.1
-2025;CE;temporaria;fumo-em-folha;Fumo (em folha);Toneladas;97.0;97.0;79.0;1817.0;1;814.4
-2025;CE;permanente;figo;Figo;Toneladas;3.0;3.0;45.0;1024.0;1;15000.0
-2025;CE;permanente;pimenta-do-reino;Pimenta-do-reino;Toneladas;30.0;30.0;38.0;988.0;5;1266.7
-2025;CE;permanente;sisal-ou-agave-fibra;Sisal ou agave (fibra);Toneladas;27.0;27.0;54.0;370.0;1;2000.0
-2025;CE;temporaria;gergelim;Gergelim;Toneladas;60.0;48.0;27.0;317.0;18;562.5
-2025;CE;permanente;cafe-em-grao-canephora;Café (em grão) Canephora;Toneladas;28.0;28.0;17.0;302.0;2;607.1
-2025;CE;temporaria;mamona-baga;Mamona (baga);Toneladas;139.0;139.0;24.0;68.0;6;172.7
-2025;CE;temporaria;sorgo-em-grao;Sorgo (em grão);Toneladas;15.0;15.0;6.0;8.0;1;400.0
-2025;MA;temporaria;soja-em-grao;Soja (em grão);Toneladas;1373769.0;1373014.0;4423088.0;8921022.0;86;3221.4
-2025;MA;temporaria;milho-em-grao;Milho (em grão);Toneladas;536729.0;536066.0;2712134.0;2975812.0;213;5059.3
-2025;MA;temporaria;cana-de-acucar;Cana-de-açúcar;Toneladas;45890.0;45890.0;2583724.0;778883.0;60;56302.5
-2025;MA;temporaria;arroz-em-casca;Arroz (em casca);Toneladas;77232.0;73590.0;180334.0;305536.0;211;2450.5
-2025;MA;temporaria;algodao-herbaceo-em-caroco;Algodão herbáceo (em caroço);Toneladas;32996.0;32996.0;135690.0;299592.0;2;4112.3
-2025;MA;temporaria;mandioca;Mandioca;Toneladas;47185.0;47052.0;370376.0;230617.0;217;7871.6
-2025;MA;permanente;banana-cacho;Banana (cacho);Toneladas;4684.0;4682.0;78718.0;139014.0;163;16812.9
-2025;MA;temporaria;feijao-em-grao;Feijão (em grão);Toneladas;45125.0;44795.0;29310.0;121975.0;216;654.3
-2025;MA;temporaria;abacaxi;Abacaxi;Toneladas;1744.0;1744.0;38428.0;69234.0;21;22034.4
-2025;MA;temporaria;melancia;Melancia;Toneladas;1240.0;1240.0;25763.0;35739.0;83;20776.6
-2025;MA;temporaria;sorgo-em-grao;Sorgo (em grão);Toneladas;15023.0;14773.0;32592.0;18848.0;10;2206.2
-2025;MA;temporaria;tomate;Tomate;Toneladas;163.0;163.0;3502.0;13712.0;13;21484.7
-2025;MA;permanente;acai;Açaí;Toneladas;636.0;621.0;2353.0;8480.0;34;3789.0
-2025;MA;permanente;castanha-de-caju;Castanha de caju;Toneladas;7683.0;7683.0;2650.0;7625.0;77;344.9
-2025;MA;permanente;coco-da-baia;Coco-da-baía;Toneladas;1139.0;1139.0;5092.0;4750.0;85;4470.6
-2025;MA;temporaria;fava-em-grao;Fava (em grão);Toneladas;435.0;435.0;114.0;1733.0;21;262.1
-2025;MA;permanente;mamao;Mamão;Toneladas;21.0;21.0;619.0;1452.0;5;29476.2
-2025;MA;permanente;limao;Limão;Toneladas;116.0;116.0;340.0;665.0;10;2931.0
-2025;MA;permanente;maracuja;Maracujá;Toneladas;54.0;54.0;171.0;580.0;6;3166.7
-2025;MA;temporaria;amendoim-em-casca;Amendoim (em casca);Toneladas;98.0;98.0;162.0;474.0;13;1653.1
-2025;MA;permanente;manga;Manga;Toneladas;116.0;116.0;433.0;420.0;7;3732.8
-2025;MA;permanente;borracha-latex-coagulado;Borracha (látex coagulado);Toneladas;151.0;151.0;111.0;365.0;3;735.1
-2025;MA;permanente;laranja;Laranja;Toneladas;40.0;40.0;185.0;123.0;18;4625.0
-2025;MA;temporaria;abobora;Abóbora;Toneladas;7.0;7.0;41.0;68.0;2;5857.1
-2025;MA;temporaria;melao;Melão;Toneladas;4.0;4.0;28.0;56.0;1;7000.0
-2025;MA;permanente;cacau-em-amendoa;Cacau (em amêndoa);Toneladas;3.0;3.0;1.0;50.0;1;333.3
-2025;MA;permanente;pimenta-do-reino;Pimenta-do-reino;Toneladas;6.0;6.0;6.0;41.0;2;1000.0
-2025;MA;temporaria;batata-doce;Batata-doce;Toneladas;3.0;3.0;9.0;36.0;1;3000.0
-2025;MA;permanente;goiaba;Goiaba;Toneladas;1.0;1.0;1.0;4.0;1;1000.0
-2025;PB;temporaria;cana-de-acucar;Cana-de-açúcar;Toneladas;124208.0;124208.0;7355143.0;1065911.0;89;59216.3
-2025;PB;temporaria;abacaxi;Abacaxi;Toneladas;9717.0;9717.0;331860.0;1004846.0;37;34152.5
-2025;PB;temporaria;inhame;Inhame;Toneladas;5745.0;5738.0;58868.0;283037.0;62;10259.3
-2025;PB;permanente;banana-cacho;Banana (cacho);Toneladas;10638.0;10594.0;148077.0;268988.0;106;13977.4
-2025;PB;temporaria;mandioca;Mandioca;Toneladas;16179.0;16147.0;165058.0;210067.0;128;10222.2
-2025;PB;temporaria;batata-doce;Batata-doce;Toneladas;5520.0;5450.0;51971.0;123927.0;161;9536.0
-2025;PB;permanente;coco-da-baia;Coco-da-baía;Toneladas;8062.0;8048.0;94773.0;105924.0;124;11776.0
-2025;PB;temporaria;milho-verde;Milho verde;Toneladas;9563.0;9305.0;40048.0;89801.0;89;4303.9
-2025;PB;permanente;mamao;Mamão;Toneladas;1020.0;1020.0;35614.0;83610.0;48;34915.7
-2025;PB;temporaria;tomate;Tomate;Toneladas;740.0;734.0;21772.0;54803.0;45;29662.1
-2025;PB;permanente;maracuja;Maracujá;Toneladas;1229.0;1216.0;11805.0;47683.0;75;9708.1
-2025;PB;temporaria;feijao-em-grao;Feijão (em grão);Toneladas;75609.0;57315.0;7877.0;38069.0;218;137.4
-2025;PB;permanente;tangerina;Tangerina;Toneladas;1966.0;1966.0;15404.0;34811.0;9;7835.2
-2025;PB;temporaria;milho-em-grao;Milho (em grão);Toneladas;90007.0;71140.0;18304.0;26425.0;214;257.3
-2025;PB;temporaria;fava-em-grao;Fava (em grão);Toneladas;7339.0;6537.0;1965.0;24426.0;120;300.6
-2025;PB;temporaria;cebola;Cebola;Toneladas;308.0;308.0;7751.0;20663.0;11;25165.6
-2025;PB;permanente;acerola;Acerola;Toneladas;735.0;735.0;5944.0;15240.0;82;8087.1
-2025;PB;permanente;manga;Manga;Toneladas;914.0;914.0;7083.0;14613.0;131;7749.5
-2025;PB;permanente;sisal-ou-agave-fibra;Sisal ou agave (fibra);Toneladas;4744.0;4744.0;4746.0;11766.0;19;1000.4
-2025;PB;temporaria;melancia;Melancia;Toneladas;457.0;442.0;7457.0;9385.0;41;16871.0
-2025;PB;permanente;laranja;Laranja;Toneladas;641.0;629.0;4260.0;8647.0;47;6772.7
-2025;PB;permanente;limao;Limão;Toneladas;433.0;433.0;3013.0;7981.0;33;6958.4
-2025;PB;permanente;goiaba;Goiaba;Toneladas;443.0;443.0;3187.0;7821.0;78;7194.1
-2025;PB;permanente;uva;Uva;Toneladas;73.0;73.0;1445.0;7270.0;2;19794.5
-2025;PB;temporaria;arroz-em-casca;Arroz (em casca);Toneladas;2293.0;2292.0;2752.0;6986.0;34;1200.7
-2025;PB;permanente;graviola;Graviola;Toneladas;150.0;150.0;924.0;4098.0;35;6160.0
-2025;PB;permanente;abacate;Abacate;Toneladas;127.0;124.0;906.0;3690.0;26;7306.5
-2025;PB;temporaria;amendoim-em-casca;Amendoim (em casca);Toneladas;593.0;593.0;457.0;3597.0;14;770.7
-2025;PB;permanente;urucum-semente;Urucum (semente);Toneladas;273.0;273.0;253.0;3045.0;27;926.7
-2025;PB;temporaria;algodao-herbaceo-em-caroco;Algodão herbáceo (em caroço);Toneladas;805.0;789.0;685.0;2312.0;38;868.2
-2025;PB;permanente;castanha-de-caju;Castanha de caju;Toneladas;1959.0;1959.0;419.0;1577.0;110;213.9
-2025;PB;permanente;pimenta-do-reino;Pimenta-do-reino;Toneladas;31.0;31.0;27.0;739.0;9;871.0
-2025;PB;temporaria;melao;Melão;Toneladas;9.0;9.0;158.0;371.0;2;17555.6
-2025;PB;permanente;cafe-em-grao-arabica;Café (em grão) Arábica;Toneladas;17.0;17.0;20.0;323.0;3;1176.5
-2025;PB;permanente;cafe-em-grao-total;Café (em grão) Total;Toneladas;17.0;17.0;20.0;323.0;3;1176.5
-2025;PB;temporaria;alho;Alho;Toneladas;3.0;3.0;12.0;156.0;1;4000.0
-2025;PE;permanente;uva;Uva;Toneladas;17476.0;17476.0;851883.0;4205265.0;12;48745.9
-2025;PE;temporaria;cana-de-acucar;Cana-de-açúcar;Toneladas;245543.0;243557.0;13902158.0;2207430.0;88;57079.7
-2025;PE;permanente;banana-cacho;Banana (cacho);Toneladas;50131.0;49834.0;649265.0;1119359.0;127;13028.6
-2025;PE;permanente;manga;Manga;Toneladas;23291.0;23276.0;609940.0;802379.0;56;26204.7
-2025;PE;temporaria;mandioca;Mandioca;Toneladas;55973.0;44420.0;482030.0;565010.0;166;10851.6
-2025;PE;permanente;goiaba;Goiaba;Toneladas;6987.0;6747.0;204287.0;475041.0;61;30278.2
-2025;PE;temporaria;tomate;Tomate;Toneladas;2573.0;2406.0;133498.0;298095.0;48;55485.5
-2025;PE;temporaria;inhame;Inhame;Toneladas;2205.0;2205.0;32263.0;257238.0;36;14631.7
-2025;PE;permanente;coco-da-baia;Coco-da-baía;Toneladas;8726.0;8677.0;263963.0;182594.0;61;30421.0
-2025;PE;temporaria;batata-doce;Batata-doce;Toneladas;5702.0;5635.0;63598.0;177119.0;106;11286.2
-2025;PE;permanente;acerola;Acerola;Toneladas;2389.0;2370.0;57190.0;158416.0;37;24130.8
-2025;PE;temporaria;alface;Alface;Toneladas;2199.0;1999.0;36062.0;146516.0;31;18040.0
-2025;PE;temporaria;feijao-em-grao;Feijão (em grão);Toneladas;159654.0;88597.0;34051.0;140832.0;125;384.3
-2025;PE;temporaria;abacaxi;Abacaxi;Toneladas;2169.0;2019.0;51503.0;131637.0;33;25509.2
-2025;PE;temporaria;melancia;Melancia;Toneladas;5171.0;3956.0;123452.0;100185.0;40;31206.3
-2025;PE;permanente;maracuja;Maracujá;Toneladas;2031.0;1962.0;26819.0;100084.0;82;13669.2
-2025;PE;temporaria;milho-verde;Milho verde;Toneladas;15068.0;12205.0;38703.0;95924.0;111;3171.1
-2025;PE;temporaria;melao;Melão;Toneladas;2550.0;2382.0;71248.0;95659.0;17;29911.0
-2025;PE;permanente;graviola;Graviola;Toneladas;1473.0;1383.0;22463.0;85403.0;12;16242.2
-2025;PE;temporaria;milho-em-grao;Milho (em grão);Toneladas;167050.0;48646.0;34076.0;44627.0;120;700.5
-2025;PE;temporaria;chuchu;Chuchu;Toneladas;816.0;816.0;17815.0;35604.0;6;21832.1
-2025;PE;temporaria;cebola;Cebola;Toneladas;746.0;746.0;21876.0;29678.0;17;29324.4
-2025;PE;permanente;limao;Limão;Toneladas;1586.0;1569.0;14567.0;29631.0;54;9284.3
-2025;PE;temporaria;pimentao;Pimentão;Toneladas;453.0;453.0;6716.0;22431.0;23;14825.6
-2025;PE;temporaria;repolho;Repolho;Toneladas;436.0;436.0;14184.0;20997.0;6;32532.1
-2025;PE;permanente;mamao;Mamão;Toneladas;642.0;636.0;16743.0;20784.0;38;26325.5
-2025;PE;permanente;castanha-de-caju;Castanha de caju;Toneladas;2212.0;2182.0;1894.0;17790.0;19;868.0
-2025;PE;temporaria;fava-em-grao;Fava (em grão);Toneladas;4788.0;3374.0;1200.0;14981.0;67;355.7
-2025;PE;permanente;cafe-em-grao-arabica;Café (em grão) Arábica;Toneladas;975.0;962.0;395.0;14178.0;10;410.6
-2025;PE;permanente;cafe-em-grao-total;Café (em grão) Total;Toneladas;975.0;962.0;395.0;14178.0;10;410.6
-2025;PE;temporaria;morango;Morango;Toneladas;9.0;9.0;330.0;13050.0;2;36666.7
-2025;PE;permanente;laranja;Laranja;Toneladas;1051.0;946.0;5450.0;9250.0;43;5761.1
-2025;PE;temporaria;cenoura;Cenoura;Toneladas;119.0;119.0;3264.0;7017.0;8;27428.6
-2025;PE;temporaria;abobora;Abóbora;Toneladas;536.0;441.0;3270.0;3581.0;35;7415.0
-2025;PE;permanente;borracha-latex-coagulado;Borracha (látex coagulado);Toneladas;384.0;304.0;725.0;3018.0;5;2384.9
-2025;PE;permanente;abacate;Abacate;Toneladas;60.0;59.0;381.0;1631.0;11;6457.6
-2025;PE;permanente;urucum-semente;Urucum (semente);Toneladas;85.0;85.0;81.0;1310.0;4;952.9
-2025;PE;temporaria;amendoim-em-casca;Amendoim (em casca);Toneladas;84.0;33.0;58.0;164.0;5;1757.6
-2025;PE;temporaria;algodao-herbaceo-em-caroco;Algodão herbáceo (em caroço);Toneladas;83.0;30.0;10.0;150.0;7;333.3
-2025;PE;permanente;tangerina;Tangerina;Toneladas;10.0;10.0;35.0;140.0;1;3500.0
-2025;PE;temporaria;mamona-baga;Mamona (baga);Toneladas;297.0;89.0;44.0;140.0;4;494.4
-2025;PE;permanente;cacau-em-amendoa;Cacau (em amêndoa);Toneladas;5.0;5.0;2.0;71.0;1;400.0
-2025;PE;permanente;acai;Açaí;Toneladas;4.0;4.0;18.0;37.0;1;4500.0
-2025;PE;temporaria;gergelim;Gergelim;Toneladas;55.0;6.0;2.0;36.0;3;333.3
-2025;PE;temporaria;arroz-em-casca;Arroz (em casca);Toneladas;2.0;2.0;4.0;16.0;1;2000.0
-2025;PE;temporaria;sorgo-em-grao;Sorgo (em grão);Toneladas;3000.0;250.0;13.0;16.0;1;52.0
-2025;PI;temporaria;soja-em-grao;Soja (em grão);Toneladas;1067691.0;1067591.0;3582881.0;6897674.0;37;3356.0
-2025;PI;temporaria;milho-em-grao;Milho (em grão);Toneladas;469918.0;376624.0;1636236.0;2138178.0;224;4344.5
-2025;PI;temporaria;algodao-herbaceo-em-caroco;Algodão herbáceo (em caroço);Toneladas;33415.0;33034.0;153912.0;264732.0;14;4659.2
-2025;PI;temporaria;mandioca;Mandioca;Toneladas;47252.0;44870.0;385314.0;246610.0;217;8587.3
-2025;PI;temporaria;cana-de-acucar;Cana-de-açúcar;Toneladas;18061.0;18061.0;1158092.0;239743.0;57;64121.1
-2025;PI;temporaria;feijao-em-grao;Feijão (em grão);Toneladas;167695.0;114854.0;36477.0;183822.0;224;317.6
-2025;PI;temporaria;arroz-em-casca;Arroz (em casca);Toneladas;41754.0;38627.0;63375.0;138067.0;152;1640.7
-2025;PI;temporaria;sorgo-em-grao;Sorgo (em grão);Toneladas;78650.0;78650.0;251532.0;121574.0;11;3198.1
-2025;PI;permanente;banana-cacho;Banana (cacho);Toneladas;2364.0;2364.0;49413.0;107706.0;75;20902.3
-2025;PI;temporaria;melao;Melão;Toneladas;1152.0;1152.0;35946.0;102542.0;4;31203.1
-2025;PI;temporaria;melancia;Melancia;Toneladas;3073.0;3073.0;76039.0;88183.0;93;24744.2
-2025;PI;permanente;castanha-de-caju;Castanha de caju;Toneladas;77059.0;74454.0;14684.0;56099.0;179;197.2
-2025;PI;temporaria;tomate;Tomate;Toneladas;163.0;163.0;5110.0;10443.0;11;31349.7
-2025;PI;permanente;coco-da-baia;Coco-da-baía;Toneladas;578.0;578.0;6913.0;8322.0;32;11960.2
-2025;PI;permanente;manga;Manga;Toneladas;326.0;326.0;3301.0;6654.0;25;10125.8
-2025;PI;temporaria;fava-em-grao;Fava (em grão);Toneladas;1964.0;1697.0;421.0;4220.0;81;248.1
-2025;PI;permanente;maracuja;Maracujá;Toneladas;80.0;80.0;749.0;2697.0;3;9362.5
-2025;PI;permanente;acerola;Acerola;Toneladas;158.0;158.0;1447.0;2570.0;6;9158.2
-2025;PI;permanente;laranja;Laranja;Toneladas;144.0;144.0;1266.0;2339.0;13;8791.7
-2025;PI;permanente;limao;Limão;Toneladas;70.0;70.0;1050.0;1785.0;1;15000.0
-2025;PI;permanente;goiaba;Goiaba;Toneladas;49.0;49.0;673.0;1306.0;5;13734.7
-2025;PI;temporaria;batata-doce;Batata-doce;Toneladas;27.0;27.0;191.0;474.0;5;7074.1
-2025;PI;permanente;uva;Uva;Toneladas;4.0;4.0;67.0;359.0;2;16750.0
-2025;PI;permanente;mamao;Mamão;Toneladas;8.0;8.0;93.0;197.0;2;11625.0
-2025;PI;temporaria;abacaxi;Abacaxi;Toneladas;2.0;2.0;65.0;163.0;1;32500.0
-2025;PI;temporaria;amendoim-em-casca;Amendoim (em casca);Toneladas;21.0;21.0;14.0;56.0;3;666.7
-2025;PI;temporaria;cebola;Cebola;Toneladas;2.0;2.0;12.0;42.0;1;6000.0
-2025;PI;temporaria;gergelim;Gergelim;Toneladas;6.0;6.0;3.0;8.0;1;500.0
-2025;RN;temporaria;cana-de-acucar;Cana-de-açúcar;Toneladas;75753.0;75432.0;5118668.0;760722.0;50;67858.0
-2025;RN;permanente;banana-cacho;Banana (cacho);Toneladas;8557.0;8518.0;250981.0;731825.0;63;29464.8
-2025;RN;temporaria;melao;Melão;Toneladas;13256.0;13254.0;362378.0;727466.0;21;27341.0
-2025;RN;temporaria;mandioca;Mandioca;Toneladas;43200.0;37913.0;492395.0;396831.0;90;12987.5
-2025;RN;permanente;mamao;Mamão;Toneladas;2622.0;2586.0;102735.0;217588.0;44;39727.4
-2025;RN;temporaria;melancia;Melancia;Toneladas;9243.0;8101.0;179032.0;183398.0;59;22100.0
-2025;RN;temporaria;abacaxi;Abacaxi;Toneladas;2429.0;2428.0;67837.0;151365.0;11;27939.5
-2025;RN;temporaria;batata-doce;Batata-doce;Toneladas;5166.0;4868.0;63487.0;133811.0;86;13041.7
-2025;RN;permanente;coco-da-baia;Coco-da-baía;Toneladas;15228.0;15091.0;79263.0;117208.0;75;5252.3
-2025;RN;permanente;castanha-de-caju;Castanha de caju;Toneladas;90379.0;73192.0;19640.0;105058.0;107;268.3
-2025;RN;permanente;maracuja;Maracujá;Toneladas;2344.0;2343.0;28963.0;97201.0;24;12361.5
-2025;RN;permanente;manga;Manga;Toneladas;2448.0;2416.0;39735.0;92672.0;94;16446.6
-2025;RN;temporaria;milho-verde;Milho verde;Toneladas;13624.0;9667.0;14873.0;35600.0;83;1538.5
-2025;RN;temporaria;abobora;Abóbora;Toneladas;1599.0;1388.0;21351.0;30837.0;43;15382.6
-2025;RN;temporaria;feijao-em-grao;Feijão (em grão);Toneladas;44900.0;14560.0;4732.0;28729.0;158;325.0
-2025;RN;temporaria;tomate;Tomate;Toneladas;214.0;202.0;5688.0;22336.0;23;28158.4
-2025;RN;temporaria;milho-em-grao;Milho (em grão);Toneladas;61997.0;23556.0;11876.0;19068.0;148;504.2
-2025;RN;temporaria;cebola;Cebola;Toneladas;865.0;865.0;7173.0;10992.0;4;8292.5
-2025;RN;permanente;cafe-em-grao-total;Café (em grão) Total;Toneladas;79.0;79.0;362.0;10042.0;2;4582.3
-2025;RN;permanente;goiaba;Goiaba;Toneladas;262.0;247.0;3261.0;9925.0;52;13202.4
-2025;RN;permanente;cafe-em-grao-canephora;Café (em grão) Canephora;Toneladas;72.0;72.0;346.0;9802.0;1;4805.6
-2025;RN;temporaria;fava-em-grao;Fava (em grão);Toneladas;2684.0;1930.0;762.0;8869.0;48;394.8
-2025;RN;permanente;acerola;Acerola;Toneladas;163.0;158.0;2238.0;8093.0;40;14164.6
-2025;RN;temporaria;algodao-herbaceo-em-caroco;Algodão herbáceo (em caroço);Toneladas;1078.0;652.0;1363.0;7809.0;56;2090.5
-2025;RN;permanente;uva;Uva;Toneladas;81.0;81.0;960.0;7744.0;2;11851.9
-2025;RN;temporaria;pimentao;Pimentão;Toneladas;27.0;27.0;1280.0;3835.0;3;47407.4
-2025;RN;temporaria;alface;Alface;Toneladas;57.0;57.0;564.0;3206.0;8;9894.7
-2025;RN;permanente;limao;Limão;Toneladas;173.0;173.0;890.0;2200.0;32;5144.5
-2025;RN;temporaria;arroz-em-casca;Arroz (em casca);Toneladas;333.0;273.0;987.0;1979.0;15;3615.4
-2025;RN;permanente;abacate;Abacate;Toneladas;17.0;17.0;148.0;703.0;6;8705.9
-2025;RN;permanente;acai;Açaí;Toneladas;38.0;38.0;167.0;601.0;3;4394.7
-2025;RN;permanente;graviola;Graviola;Toneladas;112.0;107.0;136.0;591.0;15;1271.0
-2025;RN;permanente;laranja;Laranja;Toneladas;35.0;35.0;277.0;541.0;5;7914.3
-2025;RN;temporaria;soja-em-grao;Soja (em grão);Toneladas;100.0;100.0;240.0;480.0;1;2400.0
-2025;RN;permanente;cafe-em-grao-arabica;Café (em grão) Arábica;Toneladas;7.0;7.0;16.0;240.0;1;2285.7
-2025;RN;permanente;tangerina;Tangerina;Toneladas;5.0;5.0;35.0;118.0;1;7000.0
-2025;RN;permanente;cacau-em-amendoa;Cacau (em amêndoa);Toneladas;3.0;3.0;1.0;6.0;1;333.3
-2025;SE;temporaria;milho-em-grao;Milho (em grão);Toneladas;187265.0;187265.0;1246909.0;1441063.0;68;6658.5
-2025;SE;permanente;laranja;Laranja;Toneladas;31478.0;30965.0;477629.0;516001.0;22;15424.8
-2025;SE;temporaria;cana-de-acucar;Cana-de-açúcar;Toneladas;44003.0;43987.0;2307907.0;298968.0;23;52467.9
-2025;SE;permanente;coco-da-baia;Coco-da-baía;Toneladas;20737.0;20642.0;145370.0;186946.0;47;7042.4
-2025;SE;temporaria;mandioca;Mandioca;Toneladas;11617.0;11599.0;165544.0;152533.0;59;14272.3
-2025;SE;temporaria;batata-doce;Batata-doce;Toneladas;3314.0;3314.0;62697.0;95600.0;20;18918.8
-2025;SE;permanente;banana-cacho;Banana (cacho);Toneladas;2153.0;2141.0;31746.0;85610.0;49;14827.7
-2025;SE;temporaria;abacaxi;Abacaxi;Toneladas;1074.0;1074.0;27389.0;73817.0;21;25501.9
-2025;SE;temporaria;arroz-em-casca;Arroz (em casca);Toneladas;6354.0;6354.0;49937.0;63956.0;8;7859.1
-2025;SE;permanente;manga;Manga;Toneladas;597.0;597.0;14155.0;50964.0;20;23710.2
-2025;SE;permanente;maracuja;Maracujá;Toneladas;973.0;973.0;11941.0;33683.0;23;12272.4
-2025;SE;temporaria;alface;Alface;Toneladas;217.0;217.0;5363.0;24291.0;9;24714.3
-2025;SE;permanente;limao;Limão;Toneladas;604.0;604.0;8721.0;18152.0;14;14438.7
-2025;SE;temporaria;milho-verde;Milho verde;Toneladas;1096.0;1096.0;11059.0;12745.0;22;10090.3
-2025;SE;permanente;tangerina;Tangerina;Toneladas;524.0;524.0;6887.0;12277.0;11;13143.1
-2025;SE;temporaria;tomate;Tomate;Toneladas;147.0;147.0;5105.0;10485.0;4;34727.9
-2025;SE;temporaria;amendoim-em-casca;Amendoim (em casca);Toneladas;869.0;869.0;1802.0;8436.0;37;2073.6
-2025;SE;permanente;mamao;Mamão;Toneladas;109.0;109.0;2656.0;7608.0;11;24367.0
-2025;SE;temporaria;feijao-em-grao;Feijão (em grão);Toneladas;2754.0;2724.0;1681.0;7264.0;56;617.1
-2025;SE;permanente;goiaba;Goiaba;Toneladas;142.0;142.0;2666.0;4454.0;4;18774.6
-2025;SE;temporaria;melancia;Melancia;Toneladas;167.0;167.0;3779.0;4433.0;12;22628.7
-2025;SE;temporaria;pimentao;Pimentão;Toneladas;46.0;46.0;920.0;4180.0;4;20000.0
-2025;SE;temporaria;abobora;Abóbora;Toneladas;285.0;285.0;3113.0;4095.0;7;10922.8
-2025;SE;temporaria;repolho;Repolho;Toneladas;10.0;10.0;300.0;1200.0;1;30000.0
-2025;SE;permanente;acerola;Acerola;Toneladas;14.0;14.0;140.0;308.0;1;10000.0
-2025;SE;temporaria;fava-em-grao;Fava (em grão);Toneladas;39.0;39.0;25.0;232.0;8;641.0
-2025;SE;permanente;graviola;Graviola;Toneladas;3.0;3.0;45.0;135.0;1;15000.0
+﻿ano;uf;categoria;cultura_id;cultura_nome;unidade_quantidade;unidade_rendimento;area_plantada_ou_destinada_ha;area_colhida_ha;quantidade_produzida;valor_producao_mil_reais;municipios_produtores;rendimento_medio_trunc
+2025;AL;temporaria;cana-de-acucar;Cana-de-açúcar;Toneladas;kg/ha;265573,0;265573,0;16332258,0;2284878,0;59;61498
+2025;AL;temporaria;mandioca;Mandioca;Toneladas;kg/ha;37994,0;37992,0;526517,0;551631,0;99;13858
+2025;AL;permanente;banana-cacho;Banana (cacho);Toneladas;kg/ha;10228,0;10223,0;110012,0;365839,0;77;10761
+2025;AL;permanente;laranja;Laranja;Toneladas;kg/ha;8408,0;8403,0;94041,0;195734,0;64;11191
+2025;AL;temporaria;fumo-em-folha;Fumo (em folha);Toneladas;kg/ha;13643,0;13643,0;44039,0;182781,0;17;3227
+2025;AL;temporaria;abacaxi;Abacaxi;Mil frutos;Frutos/ha;2954,0;2940,0;60832,0;161954,0;50;20691
+2025;AL;temporaria;inhame;Inhame;Toneladas;kg/ha;2208,0;2208,0;23519,0;148325,0;61;10651
+2025;AL;temporaria;milho-em-grao;Milho (em grão);Toneladas;kg/ha;55518,0;44233,0;115621,0;124806,0;80;2613
+2025;AL;temporaria;batata-doce;Batata-doce;Toneladas;kg/ha;4393,0;4388,0;43828,0;105400,0;83;9988
+2025;AL;permanente;coco-da-baia;Coco-da-baía;Mil frutos;Frutos/ha;17899,0;17899,0;79725,0;98950,0;76;4454
+2025;AL;temporaria;feijao-em-grao;Feijão (em grão);Toneladas;kg/ha;25429,0;20142,0;13497,0;52271,0;88;670
+2025;AL;permanente;maracuja;Maracujá;Toneladas;kg/ha;1389,0;1389,0;15041,0;51454,0;62;10828
+2025;AL;temporaria;melancia;Melancia;Toneladas;kg/ha;1502,0;1502,0;28414,0;46682,0;61;18917
+2025;AL;temporaria;milho-verde;Milho verde;Toneladas;kg/ha;8050,0;8010,0;19083,0;42912,0;74;2382
+2025;AL;temporaria;alface;Alface;Toneladas;kg/ha;534,0;534,0;9201,0;42427,0;80;17230
+2025;AL;temporaria;tomate;Tomate;Toneladas;kg/ha;239,0;239,0;12222,0;38684,0;28;51138
+2025;AL;permanente;mamao;Mamão;Toneladas;kg/ha;600,0;600,0;14538,0;33611,0;49;24230
+2025;AL;permanente;graviola;Graviola;Toneladas;kg/ha;607,0;604,0;8734,0;22808,0;36;14460
+2025;AL;temporaria;arroz-em-casca;Arroz (em casca);Toneladas;kg/ha;1999,0;1999,0;13874,0;21523,0;4;6940
+2025;AL;temporaria;amendoim-em-casca;Amendoim (em casca);Toneladas;kg/ha;2402,0;2402,0;5076,0;19682,0;31;2113
+2025;AL;permanente;manga;Manga;Toneladas;kg/ha;1291,0;1291,0;10066,0;18846,0;83;7797
+2025;AL;temporaria;abobora;Abóbora;Toneladas;kg/ha;698,0;698,0;7013,0;16415,0;71;10047
+2025;AL;temporaria;soja-em-grao;Soja (em grão);Toneladas;kg/ha;2260,0;2260,0;7987,0;16021,0;8;3534
+2025;AL;temporaria;melao;Melão;Toneladas;kg/ha;157,0;157,0;4166,0;10880,0;7;26535
+2025;AL;permanente;limao;Limão;Toneladas;kg/ha;625,0;625,0;3692,0;10561,0;57;5907
+2025;AL;permanente;pimenta-do-reino;Pimenta-do-reino;Toneladas;kg/ha;155,0;155,0;385,0;9556,0;21;2483
+2025;AL;permanente;acerola;Acerola;Toneladas;kg/ha;493,0;493,0;3333,0;8995,0;74;6760
+2025;AL;permanente;goiaba;Goiaba;Toneladas;kg/ha;374,0;373,0;2828,0;8512,0;61;7581
+2025;AL;permanente;abacate;Abacate;Toneladas;kg/ha;119,0;119,0;1036,0;3881,0;27;8705
+2025;AL;temporaria;fava-em-grao;Fava (em grão);Toneladas;kg/ha;579,0;579,0;541,0;3870,0;33;934
+2025;AL;permanente;tangerina;Tangerina;Toneladas;kg/ha;126,0;126,0;1328,0;3818,0;11;10539
+2025;AL;permanente;castanha-de-caju;Castanha de caju;Toneladas;kg/ha;691,0;691,0;701,0;3013,0;52;1014
+2025;AL;temporaria;pimentao;Pimentão;Toneladas;kg/ha;122,0;122,0;674,0;2756,0;35;5524
+2025;AL;temporaria;sorgo-em-grao;Sorgo (em grão);Toneladas;kg/ha;483,0;448,0;1021,0;664,0;2;2279
+2025;AL;permanente;acai;Açaí;Toneladas;kg/ha;72,0;72,0;139,0;443,0;5;1930
+2025;AL;temporaria;repolho;Repolho;Toneladas;kg/ha;7,0;7,0;83,0;237,0;5;11857
+2025;AL;temporaria;cebola;Cebola;Toneladas;kg/ha;4,0;4,0;40,0;153,0;1;10000
+2025;AL;permanente;cacau-em-amendoa;Cacau (em amêndoa);Toneladas;kg/ha;12,0;12,0;13,0;144,0;3;1083
+2025;AL;permanente;cafe-em-grao-total;Café (em grão) Total;Toneladas;kg/ha;2,0;2,0;4,0;100,0;1;2000
+2025;AL;permanente;cupuacu;Cupuaçu;Toneladas;kg/ha;9,0;9,0;32,0;96,0;1;3555
+2025;AL;temporaria;cenoura;Cenoura;Toneladas;kg/ha;1,0;1,0;30,0;75,0;1;30000
+2025;AL;temporaria;algodao-herbaceo-em-caroco;Algodão herbáceo (em caroço);Toneladas;kg/ha;34,0;34,0;21,0;38,0;4;617
+2025;BA;temporaria;soja-em-grao;Soja (em grão);Toneladas;kg/ha;2086678,0;2086678,0;8603104,0;16548254,0;24;4122
+2025;BA;temporaria;algodao-herbaceo-em-caroco;Algodão herbáceo (em caroço);Toneladas;kg/ha;407000,0;407000,0;1830972,0;7850351,0;33;4498
+2025;BA;permanente;cafe-em-grao-total;Café (em grão) Total;Toneladas;kg/ha;124362,0;124362,0;279707,0;6913029,0;138;2249
+2025;BA;permanente;cacau-em-amendoa;Cacau (em amêndoa);Toneladas;kg/ha;427424,0;427405,0;137567,0;5797878,0;116;321
+2025;BA;temporaria;milho-em-grao;Milho (em grão);Toneladas;kg/ha;652724,0;596969,0;2997288,0;2932387,0;354;5020
+2025;BA;permanente;banana-cacho;Banana (cacho);Toneladas;kg/ha;67853,0;67841,0;911996,0;2137127,0;347;13443
+2025;BA;permanente;manga;Manga;Toneladas;kg/ha;37545,0;37528,0;867170,0;1942607,0;118;23107
+2025;BA;temporaria;batata-inglesa;Batata-inglesa;Toneladas;kg/ha;9579,0;9579,0;437305,0;1050995,0;5;45652
+2025;BA;temporaria;tomate;Tomate;Toneladas;kg/ha;5811,0;5711,0;310348,0;947623,0;110;54342
+2025;BA;permanente;maracuja;Maracujá;Toneladas;kg/ha;21033,0;21031,0;350767,0;856155,0;218;16678
+2025;BA;temporaria;cana-de-acucar;Cana-de-açúcar;Toneladas;kg/ha;76944,0;76237,0;5635664,0;807474,0;200;73922
+2025;BA;permanente;uva;Uva;Toneladas;kg/ha;3644,0;3643,0;115860,0;796338,0;16;31803
+2025;BA;permanente;laranja;Laranja;Toneladas;kg/ha;52675,0;52675,0;698116,0;750616,0;168;13253
+2025;BA;temporaria;cebola;Cebola;Toneladas;kg/ha;7651,0;7651,0;302967,0;743605,0;55;39598
+2025;BA;temporaria;mandioca;Mandioca;Toneladas;kg/ha;110090,0;109903,0;951170,0;689323,0;391;8654
+2025;BA;permanente;graviola;Graviola;Toneladas;kg/ha;3759,0;3759,0;136785,0;579505,0;36;36388
+2025;BA;temporaria;feijao-em-grao;Feijão (em grão);Toneladas;kg/ha;296653,0;277407,0;127283,0;472508,0;365;458
+2025;BA;permanente;mamao;Mamão;Toneladas;kg/ha;8904,0;8901,0;319184,0;471623,0;106;35859
+2025;BA;permanente;sisal-ou-agave-fibra;Sisal ou agave (fibra);Toneladas;kg/ha;94664,0;94364,0;90064,0;372083,0;49;954
+2025;BA;temporaria;morango;Morango;Toneladas;kg/ha;686,0;686,0;28599,0;364358,0;13;41689
+2025;BA;temporaria;melancia;Melancia;Toneladas;kg/ha;16356,0;16223,0;338054,0;266205,0;182;20837
+2025;BA;permanente;pimenta-do-reino;Pimenta-do-reino;Toneladas;kg/ha;2950,0;2950,0;9562,0;246068,0;48;3241
+2025;BA;permanente;coco-da-baia;Coco-da-baía;Mil frutos;Frutos/ha;37345,0;37342,0;363797,0;237955,0;181;9742
+2025;BA;temporaria;cenoura;Cenoura;Toneladas;kg/ha;1317,0;1317,0;39776,0;205423,0;32;30201
+2025;BA;temporaria;pimentao;Pimentão;Toneladas;kg/ha;864,0;864,0;20185,0;197114,0;42;23362
+2025;BA;temporaria;fumo-em-folha;Fumo (em folha);Toneladas;kg/ha;7026,0;7026,0;9897,0;176863,0;32;1408
+2025;BA;temporaria;mamona-baga;Mamona (baga);Toneladas;kg/ha;46798,0;46796,0;41178,0;164292,0;70;879
+2025;BA;temporaria;milho-verde;Milho verde;Toneladas;kg/ha;2005,0;1995,0;20755,0;156586,0;48;10403
+2025;BA;temporaria;chuchu;Chuchu;Toneladas;kg/ha;657,0;657,0;33882,0;146349,0;23;51570
+2025;BA;temporaria;melao;Melão;Toneladas;kg/ha;3923,0;3923,0;93813,0;144023,0;19;23913
+2025;BA;temporaria;alface;Alface;Toneladas;kg/ha;553,0;553,0;11271,0;139925,0;102;20381
+2025;BA;permanente;goiaba;Goiaba;Toneladas;kg/ha;2218,0;2218,0;48100,0;125803,0;71;21686
+2025;BA;permanente;limao;Limão;Toneladas;kg/ha;6842,0;6802,0;86796,0;121466,0;83;12760
+2025;BA;temporaria;repolho;Repolho;Toneladas;kg/ha;706,0;706,0;36818,0;113958,0;15;52150
+2025;BA;temporaria;abobora;Abóbora;Toneladas;kg/ha;9061,0;9061,0;58221,0;112861,0;105;6425
+2025;BA;temporaria;abacaxi;Abacaxi;Mil frutos;Frutos/ha;2451,0;2451,0;39774,0;98552,0;105;16227
+2025;BA;permanente;borracha-latex-coagulado;Borracha (látex coagulado);Toneladas;kg/ha;23690,0;23690,0;26168,0;90757,0;50;1104
+2025;BA;temporaria;sorgo-em-grao;Sorgo (em grão);Toneladas;kg/ha;62829,0;62828,0;119703,0;85827,0;59;1905
+2025;BA;temporaria;alho;Alho;Toneladas;kg/ha;697,0;697,0;8228,0;76359,0;15;11804
+2025;BA;temporaria;batata-doce;Batata-doce;Toneladas;kg/ha;1501,0;1501,0;17989,0;44304,0;84;11984
+2025;BA;permanente;guarana-semente;Guaraná (semente);Toneladas;kg/ha;5479,0;5479,0;1683,0;40941,0;24;307
+2025;BA;temporaria;trigo-em-grao;Trigo (em grão);Toneladas;kg/ha;6086,0;6086,0;33660,0;40440,0;6;5530
+2025;BA;permanente;tangerina;Tangerina;Toneladas;kg/ha;1593,0;1593,0;19406,0;31128,0;44;12182
+2025;BA;temporaria;amendoim-em-casca;Amendoim (em casca);Toneladas;kg/ha;4160,0;4150,0;5445,0;28700,0;98;1312
+2025;BA;permanente;dende-cacho-de-coco;Dendê (cacho de coco);Toneladas;kg/ha;12641,0;12641,0;43033,0;27590,0;25;3404
+2025;BA;temporaria;inhame;Inhame;Toneladas;kg/ha;394,0;394,0;4561,0;18057,0;7;11576
+2025;BA;permanente;castanha-de-caju;Castanha de caju;Toneladas;kg/ha;18170,0;18161,0;4647,0;17693,0;54;255
+2025;BA;permanente;palmito;Palmito;Toneladas;kg/ha;3245,0;3245,0;8660,0;14584,0;41;2668
+2025;BA;permanente;acai;Açaí;Toneladas;kg/ha;1691,0;1691,0;5448,0;12146,0;28;3221
+2025;BA;permanente;abacate;Abacate;Toneladas;kg/ha;619,0;619,0;5860,0;10604,0;74;9466
+2025;BA;permanente;urucum-semente;Urucum (semente);Toneladas;kg/ha;1928,0;1928,0;1949,0;9241,0;33;1010
+2025;BA;permanente;acerola;Acerola;Toneladas;kg/ha;265,0;265,0;1794,0;5419,0;11;6769
+2025;BA;temporaria;arroz-em-casca;Arroz (em casca);Toneladas;kg/ha;492,0;492,0;698,0;2012,0;21;1418
+2025;BA;permanente;caqui;Caqui;Toneladas;kg/ha;25,0;25,0;255,0;1109,0;2;10200
+2025;BA;permanente;azeitona;Azeitona;Toneladas;kg/ha;4,0;4,0;5,0;29,0;4;1250
+2025;CE;permanente;banana-cacho;Banana (cacho);Toneladas;kg/ha;38227,0;38227,0;495641,0;856969,0;161;12965
+2025;CE;permanente;maracuja;Maracujá;Toneladas;kg/ha;6952,0;6951,0;169627,0;742814,0;72;24403
+2025;CE;temporaria;tomate;Tomate;Toneladas;kg/ha;2737,0;2737,0;205796,0;722483,0;78;75190
+2025;CE;temporaria;mandioca;Mandioca;Toneladas;kg/ha;90230,0;90230,0;962700,0;571362,0;174;10669
+2025;CE;permanente;coco-da-baia;Coco-da-baía;Mil frutos;Frutos/ha;43796,0;43796,0;587252,0;455716,0;143;13408
+2025;CE;temporaria;milho-em-grao;Milho (em grão);Toneladas;kg/ha;581018,0;581018,0;277278,0;364760,0;183;477
+2025;CE;permanente;castanha-de-caju;Castanha de caju;Toneladas;kg/ha;286637,0;286569,0;69319,0;361340,0;162;241
+2025;CE;temporaria;feijao-em-grao;Feijão (em grão);Toneladas;kg/ha;336854,0;335125,0;59711,0;336946,0;183;178
+2025;CE;temporaria;batata-doce;Batata-doce;Toneladas;kg/ha;9123,0;9123,0;185694,0;292138,0;106;20354
+2025;CE;temporaria;pimentao;Pimentão;Toneladas;kg/ha;2029,0;2029,0;72500,0;234446,0;60;35731
+2025;CE;permanente;mamao;Mamão;Toneladas;kg/ha;1714,0;1714,0;119007,0;217970,0;102;69432
+2025;CE;permanente;acerola;Acerola;Toneladas;kg/ha;3817,0;3817,0;70918,0;216133,0;110;18579
+2025;CE;temporaria;melao;Melão;Toneladas;kg/ha;4221,0;4221,0;120841,0;207200,0;15;28628
+2025;CE;temporaria;cana-de-acucar;Cana-de-açúcar;Toneladas;kg/ha;8876,0;8876,0;565559,0;139547,0;113;63717
+2025;CE;permanente;abacate;Abacate;Toneladas;kg/ha;2000,0;2000,0;47132,0;132390,0;31;23566
+2025;CE;temporaria;melancia;Melancia;Toneladas;kg/ha;2693,0;2693,0;66964,0;108463,0;82;24865
+2025;CE;temporaria;alface;Alface;Toneladas;kg/ha;1275,0;1275,0;33031,0;107537,0;70;25906
+2025;CE;temporaria;fava-em-grao;Fava (em grão);Toneladas;kg/ha;15904,0;15897,0;5906,0;71682,0;99;371
+2025;CE;temporaria;milho-verde;Milho verde;Toneladas;kg/ha;4872,0;4872,0;150216,0;69065,0;51;30832
+2025;CE;permanente;manga;Manga;Toneladas;kg/ha;4118,0;4118,0;41352,0;65864,0;167;10041
+2025;CE;permanente;goiaba;Goiaba;Toneladas;kg/ha;1543,0;1543,0;25906,0;65196,0;88;16789
+2025;CE;permanente;limao;Limão;Toneladas;kg/ha;1612,0;1612,0;30561,0;59101,0;58;18958
+2025;CE;temporaria;soja-em-grao;Soja (em grão);Toneladas;kg/ha;3944,0;3944,0;14542,0;32043,0;9;3687
+2025;CE;temporaria;arroz-em-casca;Arroz (em casca);Toneladas;kg/ha;5582,0;5582,0;20170,0;30225,0;73;3613
+2025;CE;temporaria;abobora;Abóbora;Toneladas;kg/ha;2449,0;2449,0;18205,0;28614,0;132;7433
+2025;CE;temporaria;morango;Morango;Toneladas;kg/ha;14,0;14,0;559,0;22128,0;2;39928
+2025;CE;temporaria;cenoura;Cenoura;Toneladas;kg/ha;356,0;356,0;8671,0;19854,0;11;24356
+2025;CE;permanente;cafe-em-grao-total;Café (em grão) Total;Toneladas;kg/ha;1299,0;1299,0;615,0;19320,0;18;473
+2025;CE;permanente;laranja;Laranja;Toneladas;kg/ha;962,0;962,0;8971,0;13290,0;57;9325
+2025;CE;temporaria;algodao-herbaceo-em-caroco;Algodão herbáceo (em caroço);Toneladas;kg/ha;3101,0;3046,0;3487,0;12764,0;61;1144
+2025;CE;temporaria;chuchu;Chuchu;Toneladas;kg/ha;111,0;111,0;8989,0;11116,0;7;80981
+2025;CE;permanente;graviola;Graviola;Toneladas;kg/ha;153,0;153,0;1573,0;8743,0;33;10281
+2025;CE;temporaria;abacaxi;Abacaxi;Mil frutos;Frutos/ha;71,0;71,0;1201,0;8271,0;5;16915
+2025;CE;permanente;cacau-em-amendoa;Cacau (em amêndoa);Toneladas;kg/ha;80,0;67,0;124,0;7688,0;6;1850
+2025;CE;temporaria;cebola;Cebola;Toneladas;kg/ha;121,0;121,0;2650,0;5476,0;10;21900
+2025;CE;permanente;tangerina;Tangerina;Toneladas;kg/ha;376,0;376,0;3779,0;4958,0;21;10050
+2025;CE;temporaria;amendoim-em-casca;Amendoim (em casca);Toneladas;kg/ha;589,0;589,0;565,0;4619,0;25;959
+2025;CE;permanente;acai;Açaí;Toneladas;kg/ha;50,0;50,0;746,0;4071,0;10;14920
+2025;CE;permanente;urucum-semente;Urucum (semente);Toneladas;kg/ha;208,0;207,0;266,0;3772,0;32;1285
+2025;CE;permanente;uva;Uva;Toneladas;kg/ha;29,0;29,0;574,0;3436,0;8;19793
+2025;CE;temporaria;fumo-em-folha;Fumo (em folha);Toneladas;kg/ha;97,0;97,0;79,0;1817,0;1;814
+2025;CE;permanente;figo;Figo;Toneladas;kg/ha;3,0;3,0;45,0;1024,0;1;15000
+2025;CE;permanente;pimenta-do-reino;Pimenta-do-reino;Toneladas;kg/ha;30,0;30,0;38,0;988,0;5;1266
+2025;CE;permanente;sisal-ou-agave-fibra;Sisal ou agave (fibra);Toneladas;kg/ha;27,0;27,0;54,0;370,0;1;2000
+2025;CE;temporaria;gergelim;Gergelim;Toneladas;kg/ha;60,0;48,0;27,0;317,0;18;562
+2025;CE;temporaria;mamona-baga;Mamona (baga);Toneladas;kg/ha;139,0;139,0;24,0;68,0;6;172
+2025;CE;temporaria;sorgo-em-grao;Sorgo (em grão);Toneladas;kg/ha;15,0;15,0;6,0;8,0;1;400
+2025;MA;temporaria;soja-em-grao;Soja (em grão);Toneladas;kg/ha;1373769,0;1373014,0;4423088,0;8921022,0;86;3221
+2025;MA;temporaria;milho-em-grao;Milho (em grão);Toneladas;kg/ha;536729,0;536066,0;2712134,0;2975812,0;213;5059
+2025;MA;temporaria;cana-de-acucar;Cana-de-açúcar;Toneladas;kg/ha;45890,0;45890,0;2583724,0;778883,0;60;56302
+2025;MA;temporaria;arroz-em-casca;Arroz (em casca);Toneladas;kg/ha;77232,0;73590,0;180334,0;305536,0;211;2450
+2025;MA;temporaria;algodao-herbaceo-em-caroco;Algodão herbáceo (em caroço);Toneladas;kg/ha;32996,0;32996,0;135690,0;299592,0;2;4112
+2025;MA;temporaria;mandioca;Mandioca;Toneladas;kg/ha;47185,0;47052,0;370376,0;230617,0;217;7871
+2025;MA;permanente;banana-cacho;Banana (cacho);Toneladas;kg/ha;4684,0;4682,0;78718,0;139014,0;163;16812
+2025;MA;temporaria;feijao-em-grao;Feijão (em grão);Toneladas;kg/ha;45125,0;44795,0;29310,0;121975,0;216;654
+2025;MA;temporaria;abacaxi;Abacaxi;Mil frutos;Frutos/ha;1744,0;1744,0;38428,0;69234,0;21;22034
+2025;MA;temporaria;melancia;Melancia;Toneladas;kg/ha;1240,0;1240,0;25763,0;35739,0;83;20776
+2025;MA;temporaria;sorgo-em-grao;Sorgo (em grão);Toneladas;kg/ha;15023,0;14773,0;32592,0;18848,0;10;2206
+2025;MA;temporaria;tomate;Tomate;Toneladas;kg/ha;163,0;163,0;3502,0;13712,0;13;21484
+2025;MA;permanente;acai;Açaí;Toneladas;kg/ha;636,0;621,0;2353,0;8480,0;34;3789
+2025;MA;permanente;castanha-de-caju;Castanha de caju;Toneladas;kg/ha;7683,0;7683,0;2650,0;7625,0;77;344
+2025;MA;permanente;coco-da-baia;Coco-da-baía;Mil frutos;Frutos/ha;1139,0;1139,0;5092,0;4750,0;85;4470
+2025;MA;temporaria;fava-em-grao;Fava (em grão);Toneladas;kg/ha;435,0;435,0;114,0;1733,0;21;262
+2025;MA;permanente;mamao;Mamão;Toneladas;kg/ha;21,0;21,0;619,0;1452,0;5;29476
+2025;MA;permanente;limao;Limão;Toneladas;kg/ha;116,0;116,0;340,0;665,0;10;2931
+2025;MA;permanente;maracuja;Maracujá;Toneladas;kg/ha;54,0;54,0;171,0;580,0;6;3166
+2025;MA;temporaria;amendoim-em-casca;Amendoim (em casca);Toneladas;kg/ha;98,0;98,0;162,0;474,0;13;1653
+2025;MA;permanente;manga;Manga;Toneladas;kg/ha;116,0;116,0;433,0;420,0;7;3732
+2025;MA;permanente;borracha-latex-coagulado;Borracha (látex coagulado);Toneladas;kg/ha;151,0;151,0;111,0;365,0;3;735
+2025;MA;permanente;laranja;Laranja;Toneladas;kg/ha;40,0;40,0;185,0;123,0;18;4625
+2025;MA;temporaria;abobora;Abóbora;Toneladas;kg/ha;7,0;7,0;41,0;68,0;2;5857
+2025;MA;temporaria;melao;Melão;Toneladas;kg/ha;4,0;4,0;28,0;56,0;1;7000
+2025;MA;permanente;cacau-em-amendoa;Cacau (em amêndoa);Toneladas;kg/ha;3,0;3,0;1,0;50,0;1;333
+2025;MA;permanente;pimenta-do-reino;Pimenta-do-reino;Toneladas;kg/ha;6,0;6,0;6,0;41,0;2;1000
+2025;MA;temporaria;batata-doce;Batata-doce;Toneladas;kg/ha;3,0;3,0;9,0;36,0;1;3000
+2025;MA;permanente;goiaba;Goiaba;Toneladas;kg/ha;1,0;1,0;1,0;4,0;1;1000
+2025;PB;temporaria;cana-de-acucar;Cana-de-açúcar;Toneladas;kg/ha;124208,0;124208,0;7355143,0;1065911,0;89;59216
+2025;PB;temporaria;abacaxi;Abacaxi;Mil frutos;Frutos/ha;9717,0;9717,0;331860,0;1004846,0;37;34152
+2025;PB;temporaria;inhame;Inhame;Toneladas;kg/ha;5745,0;5738,0;58868,0;283037,0;62;10259
+2025;PB;permanente;banana-cacho;Banana (cacho);Toneladas;kg/ha;10638,0;10594,0;148077,0;268988,0;106;13977
+2025;PB;temporaria;mandioca;Mandioca;Toneladas;kg/ha;16179,0;16147,0;165058,0;210067,0;128;10222
+2025;PB;temporaria;batata-doce;Batata-doce;Toneladas;kg/ha;5520,0;5450,0;51971,0;123927,0;161;9535
+2025;PB;permanente;coco-da-baia;Coco-da-baía;Mil frutos;Frutos/ha;8062,0;8048,0;94773,0;105924,0;124;11775
+2025;PB;temporaria;milho-verde;Milho verde;Toneladas;kg/ha;9563,0;9305,0;40048,0;89801,0;89;4303
+2025;PB;permanente;mamao;Mamão;Toneladas;kg/ha;1020,0;1020,0;35614,0;83610,0;48;34915
+2025;PB;temporaria;tomate;Tomate;Toneladas;kg/ha;740,0;734,0;21772,0;54803,0;45;29662
+2025;PB;permanente;maracuja;Maracujá;Toneladas;kg/ha;1229,0;1216,0;11805,0;47683,0;75;9708
+2025;PB;temporaria;feijao-em-grao;Feijão (em grão);Toneladas;kg/ha;75609,0;57315,0;7877,0;38069,0;218;137
+2025;PB;permanente;tangerina;Tangerina;Toneladas;kg/ha;1966,0;1966,0;15404,0;34811,0;9;7835
+2025;PB;temporaria;milho-em-grao;Milho (em grão);Toneladas;kg/ha;90007,0;71140,0;18304,0;26425,0;214;257
+2025;PB;temporaria;fava-em-grao;Fava (em grão);Toneladas;kg/ha;7339,0;6537,0;1965,0;24426,0;120;300
+2025;PB;temporaria;cebola;Cebola;Toneladas;kg/ha;308,0;308,0;7751,0;20663,0;11;25165
+2025;PB;permanente;acerola;Acerola;Toneladas;kg/ha;735,0;735,0;5944,0;15240,0;82;8087
+2025;PB;permanente;manga;Manga;Toneladas;kg/ha;914,0;914,0;7083,0;14613,0;131;7749
+2025;PB;permanente;sisal-ou-agave-fibra;Sisal ou agave (fibra);Toneladas;kg/ha;4744,0;4744,0;4746,0;11766,0;19;1000
+2025;PB;temporaria;melancia;Melancia;Toneladas;kg/ha;457,0;442,0;7457,0;9385,0;41;16871
+2025;PB;permanente;laranja;Laranja;Toneladas;kg/ha;641,0;629,0;4260,0;8647,0;47;6772
+2025;PB;permanente;limao;Limão;Toneladas;kg/ha;433,0;433,0;3013,0;7981,0;33;6958
+2025;PB;permanente;goiaba;Goiaba;Toneladas;kg/ha;443,0;443,0;3187,0;7821,0;78;7194
+2025;PB;permanente;uva;Uva;Toneladas;kg/ha;73,0;73,0;1445,0;7270,0;2;19794
+2025;PB;temporaria;arroz-em-casca;Arroz (em casca);Toneladas;kg/ha;2293,0;2292,0;2752,0;6986,0;34;1200
+2025;PB;permanente;graviola;Graviola;Toneladas;kg/ha;150,0;150,0;924,0;4098,0;35;6160
+2025;PB;permanente;abacate;Abacate;Toneladas;kg/ha;127,0;124,0;906,0;3690,0;26;7306
+2025;PB;temporaria;amendoim-em-casca;Amendoim (em casca);Toneladas;kg/ha;593,0;593,0;457,0;3597,0;14;770
+2025;PB;permanente;urucum-semente;Urucum (semente);Toneladas;kg/ha;273,0;273,0;253,0;3045,0;27;926
+2025;PB;temporaria;algodao-herbaceo-em-caroco;Algodão herbáceo (em caroço);Toneladas;kg/ha;805,0;789,0;685,0;2312,0;38;868
+2025;PB;permanente;castanha-de-caju;Castanha de caju;Toneladas;kg/ha;1959,0;1959,0;419,0;1577,0;110;213
+2025;PB;permanente;pimenta-do-reino;Pimenta-do-reino;Toneladas;kg/ha;31,0;31,0;27,0;739,0;9;870
+2025;PB;temporaria;melao;Melão;Toneladas;kg/ha;9,0;9,0;158,0;371,0;2;17555
+2025;PB;permanente;cafe-em-grao-total;Café (em grão) Total;Toneladas;kg/ha;17,0;17,0;20,0;323,0;3;1176
+2025;PB;temporaria;alho;Alho;Toneladas;kg/ha;3,0;3,0;12,0;156,0;1;4000
+2025;PE;permanente;uva;Uva;Toneladas;kg/ha;17476,0;17476,0;851883,0;4205265,0;12;48745
+2025;PE;temporaria;cana-de-acucar;Cana-de-açúcar;Toneladas;kg/ha;245543,0;243557,0;13902158,0;2207430,0;88;57079
+2025;PE;permanente;banana-cacho;Banana (cacho);Toneladas;kg/ha;50131,0;49834,0;649265,0;1119359,0;127;13028
+2025;PE;permanente;manga;Manga;Toneladas;kg/ha;23291,0;23276,0;609940,0;802379,0;56;26204
+2025;PE;temporaria;mandioca;Mandioca;Toneladas;kg/ha;55973,0;44420,0;482030,0;565010,0;166;10851
+2025;PE;permanente;goiaba;Goiaba;Toneladas;kg/ha;6987,0;6747,0;204287,0;475041,0;61;30278
+2025;PE;temporaria;tomate;Tomate;Toneladas;kg/ha;2573,0;2406,0;133498,0;298095,0;48;55485
+2025;PE;temporaria;inhame;Inhame;Toneladas;kg/ha;2205,0;2205,0;32263,0;257238,0;36;14631
+2025;PE;permanente;coco-da-baia;Coco-da-baía;Mil frutos;Frutos/ha;8726,0;8677,0;263963,0;182594,0;61;30420
+2025;PE;temporaria;batata-doce;Batata-doce;Toneladas;kg/ha;5702,0;5635,0;63598,0;177119,0;106;11286
+2025;PE;permanente;acerola;Acerola;Toneladas;kg/ha;2389,0;2370,0;57190,0;158416,0;37;24130
+2025;PE;temporaria;alface;Alface;Toneladas;kg/ha;2199,0;1999,0;36062,0;146516,0;31;18040
+2025;PE;temporaria;feijao-em-grao;Feijão (em grão);Toneladas;kg/ha;159654,0;88597,0;34051,0;140832,0;125;384
+2025;PE;temporaria;abacaxi;Abacaxi;Mil frutos;Frutos/ha;2169,0;2019,0;51503,0;131637,0;33;25509
+2025;PE;temporaria;melancia;Melancia;Toneladas;kg/ha;5171,0;3956,0;123452,0;100185,0;40;31206
+2025;PE;permanente;maracuja;Maracujá;Toneladas;kg/ha;2031,0;1962,0;26819,0;100084,0;82;13669
+2025;PE;temporaria;milho-verde;Milho verde;Toneladas;kg/ha;15068,0;12205,0;38703,0;95924,0;111;3171
+2025;PE;temporaria;melao;Melão;Toneladas;kg/ha;2550,0;2382,0;71248,0;95659,0;17;29910
+2025;PE;permanente;graviola;Graviola;Toneladas;kg/ha;1473,0;1383,0;22463,0;85403,0;12;16242
+2025;PE;temporaria;milho-em-grao;Milho (em grão);Toneladas;kg/ha;167050,0;48646,0;34076,0;44627,0;120;700
+2025;PE;temporaria;chuchu;Chuchu;Toneladas;kg/ha;816,0;816,0;17815,0;35604,0;6;21832
+2025;PE;temporaria;cebola;Cebola;Toneladas;kg/ha;746,0;746,0;21876,0;29678,0;17;29324
+2025;PE;permanente;limao;Limão;Toneladas;kg/ha;1586,0;1569,0;14567,0;29631,0;54;9284
+2025;PE;temporaria;pimentao;Pimentão;Toneladas;kg/ha;453,0;453,0;6716,0;22431,0;23;14825
+2025;PE;temporaria;repolho;Repolho;Toneladas;kg/ha;436,0;436,0;14184,0;20997,0;6;32532
+2025;PE;permanente;mamao;Mamão;Toneladas;kg/ha;642,0;636,0;16743,0;20784,0;38;26325
+2025;PE;permanente;castanha-de-caju;Castanha de caju;Toneladas;kg/ha;2212,0;2182,0;1894,0;17790,0;19;868
+2025;PE;temporaria;fava-em-grao;Fava (em grão);Toneladas;kg/ha;4788,0;3374,0;1200,0;14981,0;67;355
+2025;PE;permanente;cafe-em-grao-total;Café (em grão) Total;Toneladas;kg/ha;975,0;962,0;395,0;14178,0;10;410
+2025;PE;temporaria;morango;Morango;Toneladas;kg/ha;9,0;9,0;330,0;13050,0;2;36666
+2025;PE;permanente;laranja;Laranja;Toneladas;kg/ha;1051,0;946,0;5450,0;9250,0;43;5761
+2025;PE;temporaria;cenoura;Cenoura;Toneladas;kg/ha;119,0;119,0;3264,0;7017,0;8;27428
+2025;PE;temporaria;abobora;Abóbora;Toneladas;kg/ha;536,0;441,0;3270,0;3581,0;35;7414
+2025;PE;permanente;borracha-latex-coagulado;Borracha (látex coagulado);Toneladas;kg/ha;384,0;304,0;725,0;3018,0;5;2384
+2025;PE;permanente;abacate;Abacate;Toneladas;kg/ha;60,0;59,0;381,0;1631,0;11;6457
+2025;PE;permanente;urucum-semente;Urucum (semente);Toneladas;kg/ha;85,0;85,0;81,0;1310,0;4;952
+2025;PE;temporaria;amendoim-em-casca;Amendoim (em casca);Toneladas;kg/ha;84,0;33,0;58,0;164,0;5;1757
+2025;PE;temporaria;algodao-herbaceo-em-caroco;Algodão herbáceo (em caroço);Toneladas;kg/ha;83,0;30,0;10,0;150,0;7;333
+2025;PE;permanente;tangerina;Tangerina;Toneladas;kg/ha;10,0;10,0;35,0;140,0;1;3500
+2025;PE;temporaria;mamona-baga;Mamona (baga);Toneladas;kg/ha;297,0;89,0;44,0;140,0;4;494
+2025;PE;permanente;cacau-em-amendoa;Cacau (em amêndoa);Toneladas;kg/ha;5,0;5,0;2,0;71,0;1;400
+2025;PE;permanente;acai;Açaí;Toneladas;kg/ha;4,0;4,0;18,0;37,0;1;4500
+2025;PE;temporaria;gergelim;Gergelim;Toneladas;kg/ha;55,0;6,0;2,0;36,0;3;333
+2025;PE;temporaria;arroz-em-casca;Arroz (em casca);Toneladas;kg/ha;2,0;2,0;4,0;16,0;1;2000
+2025;PE;temporaria;sorgo-em-grao;Sorgo (em grão);Toneladas;kg/ha;3000,0;250,0;13,0;16,0;1;52
+2025;PI;temporaria;soja-em-grao;Soja (em grão);Toneladas;kg/ha;1067691,0;1067591,0;3582881,0;6897674,0;37;3356
+2025;PI;temporaria;milho-em-grao;Milho (em grão);Toneladas;kg/ha;469918,0;376624,0;1636236,0;2138178,0;224;4344
+2025;PI;temporaria;algodao-herbaceo-em-caroco;Algodão herbáceo (em caroço);Toneladas;kg/ha;33415,0;33034,0;153912,0;264732,0;14;4659
+2025;PI;temporaria;mandioca;Mandioca;Toneladas;kg/ha;47252,0;44870,0;385314,0;246610,0;217;8587
+2025;PI;temporaria;cana-de-acucar;Cana-de-açúcar;Toneladas;kg/ha;18061,0;18061,0;1158092,0;239743,0;57;64121
+2025;PI;temporaria;feijao-em-grao;Feijão (em grão);Toneladas;kg/ha;167695,0;114854,0;36477,0;183822,0;224;317
+2025;PI;temporaria;arroz-em-casca;Arroz (em casca);Toneladas;kg/ha;41754,0;38627,0;63375,0;138067,0;152;1640
+2025;PI;temporaria;sorgo-em-grao;Sorgo (em grão);Toneladas;kg/ha;78650,0;78650,0;251532,0;121574,0;11;3198
+2025;PI;permanente;banana-cacho;Banana (cacho);Toneladas;kg/ha;2364,0;2364,0;49413,0;107706,0;75;20902
+2025;PI;temporaria;melao;Melão;Toneladas;kg/ha;1152,0;1152,0;35946,0;102542,0;4;31203
+2025;PI;temporaria;melancia;Melancia;Toneladas;kg/ha;3073,0;3073,0;76039,0;88183,0;93;24744
+2025;PI;permanente;castanha-de-caju;Castanha de caju;Toneladas;kg/ha;77059,0;74454,0;14684,0;56099,0;179;197
+2025;PI;temporaria;tomate;Tomate;Toneladas;kg/ha;163,0;163,0;5110,0;10443,0;11;31349
+2025;PI;permanente;coco-da-baia;Coco-da-baía;Mil frutos;Frutos/ha;578,0;578,0;6913,0;8322,0;32;11960
+2025;PI;permanente;manga;Manga;Toneladas;kg/ha;326,0;326,0;3301,0;6654,0;25;10125
+2025;PI;temporaria;fava-em-grao;Fava (em grão);Toneladas;kg/ha;1964,0;1697,0;421,0;4220,0;81;248
+2025;PI;permanente;maracuja;Maracujá;Toneladas;kg/ha;80,0;80,0;749,0;2697,0;3;9362
+2025;PI;permanente;acerola;Acerola;Toneladas;kg/ha;158,0;158,0;1447,0;2570,0;6;9158
+2025;PI;permanente;laranja;Laranja;Toneladas;kg/ha;144,0;144,0;1266,0;2339,0;13;8791
+2025;PI;permanente;limao;Limão;Toneladas;kg/ha;70,0;70,0;1050,0;1785,0;1;15000
+2025;PI;permanente;goiaba;Goiaba;Toneladas;kg/ha;49,0;49,0;673,0;1306,0;5;13734
+2025;PI;temporaria;batata-doce;Batata-doce;Toneladas;kg/ha;27,0;27,0;191,0;474,0;5;7074
+2025;PI;permanente;uva;Uva;Toneladas;kg/ha;4,0;4,0;67,0;359,0;2;16750
+2025;PI;permanente;mamao;Mamão;Toneladas;kg/ha;8,0;8,0;93,0;197,0;2;11625
+2025;PI;temporaria;abacaxi;Abacaxi;Mil frutos;Frutos/ha;2,0;2,0;65,0;163,0;1;32500
+2025;PI;temporaria;amendoim-em-casca;Amendoim (em casca);Toneladas;kg/ha;21,0;21,0;14,0;56,0;3;666
+2025;PI;temporaria;cebola;Cebola;Toneladas;kg/ha;2,0;2,0;12,0;42,0;1;6000
+2025;PI;temporaria;gergelim;Gergelim;Toneladas;kg/ha;6,0;6,0;3,0;8,0;1;500
+2025;RN;temporaria;cana-de-acucar;Cana-de-açúcar;Toneladas;kg/ha;75753,0;75432,0;5118668,0;760722,0;50;67858
+2025;RN;permanente;banana-cacho;Banana (cacho);Toneladas;kg/ha;8557,0;8518,0;250981,0;731825,0;63;29464
+2025;RN;temporaria;melao;Melão;Toneladas;kg/ha;13256,0;13254,0;362378,0;727466,0;21;27341
+2025;RN;temporaria;mandioca;Mandioca;Toneladas;kg/ha;43200,0;37913,0;492395,0;396831,0;90;12987
+2025;RN;permanente;mamao;Mamão;Toneladas;kg/ha;2622,0;2586,0;102735,0;217588,0;44;39727
+2025;RN;temporaria;melancia;Melancia;Toneladas;kg/ha;9243,0;8101,0;179032,0;183398,0;59;22099
+2025;RN;temporaria;abacaxi;Abacaxi;Mil frutos;Frutos/ha;2429,0;2428,0;67837,0;151365,0;11;27939
+2025;RN;temporaria;batata-doce;Batata-doce;Toneladas;kg/ha;5166,0;4868,0;63487,0;133811,0;86;13041
+2025;RN;permanente;coco-da-baia;Coco-da-baía;Mil frutos;Frutos/ha;15228,0;15091,0;79263,0;117208,0;75;5252
+2025;RN;permanente;castanha-de-caju;Castanha de caju;Toneladas;kg/ha;90379,0;73192,0;19640,0;105058,0;107;268
+2025;RN;permanente;maracuja;Maracujá;Toneladas;kg/ha;2344,0;2343,0;28963,0;97201,0;24;12361
+2025;RN;permanente;manga;Manga;Toneladas;kg/ha;2448,0;2416,0;39735,0;92672,0;94;16446
+2025;RN;temporaria;milho-verde;Milho verde;Toneladas;kg/ha;13624,0;9667,0;14873,0;35600,0;83;1538
+2025;RN;temporaria;abobora;Abóbora;Toneladas;kg/ha;1599,0;1388,0;21351,0;30837,0;43;15382
+2025;RN;temporaria;feijao-em-grao;Feijão (em grão);Toneladas;kg/ha;44900,0;14560,0;4732,0;28729,0;158;325
+2025;RN;temporaria;tomate;Tomate;Toneladas;kg/ha;214,0;202,0;5688,0;22336,0;23;28158
+2025;RN;temporaria;milho-em-grao;Milho (em grão);Toneladas;kg/ha;61997,0;23556,0;11876,0;19068,0;148;504
+2025;RN;temporaria;cebola;Cebola;Toneladas;kg/ha;865,0;865,0;7173,0;10992,0;4;8292
+2025;RN;permanente;cafe-em-grao-total;Café (em grão) Total;Toneladas;kg/ha;79,0;79,0;362,0;10042,0;2;4582
+2025;RN;permanente;goiaba;Goiaba;Toneladas;kg/ha;262,0;247,0;3261,0;9925,0;52;13202
+2025;RN;temporaria;fava-em-grao;Fava (em grão);Toneladas;kg/ha;2684,0;1930,0;762,0;8869,0;48;394
+2025;RN;permanente;acerola;Acerola;Toneladas;kg/ha;163,0;158,0;2238,0;8093,0;40;14164
+2025;RN;temporaria;algodao-herbaceo-em-caroco;Algodão herbáceo (em caroço);Toneladas;kg/ha;1078,0;652,0;1363,0;7809,0;56;2090
+2025;RN;permanente;uva;Uva;Toneladas;kg/ha;81,0;81,0;960,0;7744,0;2;11851
+2025;RN;temporaria;pimentao;Pimentão;Toneladas;kg/ha;27,0;27,0;1280,0;3835,0;3;47407
+2025;RN;temporaria;alface;Alface;Toneladas;kg/ha;57,0;57,0;564,0;3206,0;8;9894
+2025;RN;permanente;limao;Limão;Toneladas;kg/ha;173,0;173,0;890,0;2200,0;32;5144
+2025;RN;temporaria;arroz-em-casca;Arroz (em casca);Toneladas;kg/ha;333,0;273,0;987,0;1979,0;15;3615
+2025;RN;permanente;abacate;Abacate;Toneladas;kg/ha;17,0;17,0;148,0;703,0;6;8705
+2025;RN;permanente;acai;Açaí;Toneladas;kg/ha;38,0;38,0;167,0;601,0;3;4394
+2025;RN;permanente;graviola;Graviola;Toneladas;kg/ha;112,0;107,0;136,0;591,0;15;1271
+2025;RN;permanente;laranja;Laranja;Toneladas;kg/ha;35,0;35,0;277,0;541,0;5;7914
+2025;RN;temporaria;soja-em-grao;Soja (em grão);Toneladas;kg/ha;100,0;100,0;240,0;480,0;1;2400
+2025;RN;permanente;tangerina;Tangerina;Toneladas;kg/ha;5,0;5,0;35,0;118,0;1;7000
+2025;RN;permanente;cacau-em-amendoa;Cacau (em amêndoa);Toneladas;kg/ha;3,0;3,0;1,0;6,0;1;333
+2025;SE;temporaria;milho-em-grao;Milho (em grão);Toneladas;kg/ha;187265,0;187265,0;1246909,0;1441063,0;68;6658
+2025;SE;permanente;laranja;Laranja;Toneladas;kg/ha;31478,0;30965,0;477629,0;516001,0;22;15424
+2025;SE;temporaria;cana-de-acucar;Cana-de-açúcar;Toneladas;kg/ha;44003,0;43987,0;2307907,0;298968,0;23;52467
+2025;SE;permanente;coco-da-baia;Coco-da-baía;Mil frutos;Frutos/ha;20737,0;20642,0;145370,0;186946,0;47;7042
+2025;SE;temporaria;mandioca;Mandioca;Toneladas;kg/ha;11617,0;11599,0;165544,0;152533,0;59;14272
+2025;SE;temporaria;batata-doce;Batata-doce;Toneladas;kg/ha;3314,0;3314,0;62697,0;95600,0;20;18918
+2025;SE;permanente;banana-cacho;Banana (cacho);Toneladas;kg/ha;2153,0;2141,0;31746,0;85610,0;49;14827
+2025;SE;temporaria;abacaxi;Abacaxi;Mil frutos;Frutos/ha;1074,0;1074,0;27389,0;73817,0;21;25501
+2025;SE;temporaria;arroz-em-casca;Arroz (em casca);Toneladas;kg/ha;6354,0;6354,0;49937,0;63956,0;8;7859
+2025;SE;permanente;manga;Manga;Toneladas;kg/ha;597,0;597,0;14155,0;50964,0;20;23710
+2025;SE;permanente;maracuja;Maracujá;Toneladas;kg/ha;973,0;973,0;11941,0;33683,0;23;12272
+2025;SE;temporaria;alface;Alface;Toneladas;kg/ha;217,0;217,0;5363,0;24291,0;9;24714
+2025;SE;permanente;limao;Limão;Toneladas;kg/ha;604,0;604,0;8721,0;18152,0;14;14438
+2025;SE;temporaria;milho-verde;Milho verde;Toneladas;kg/ha;1096,0;1096,0;11059,0;12745,0;22;10090
+2025;SE;permanente;tangerina;Tangerina;Toneladas;kg/ha;524,0;524,0;6887,0;12277,0;11;13143
+2025;SE;temporaria;tomate;Tomate;Toneladas;kg/ha;147,0;147,0;5105,0;10485,0;4;34727
+2025;SE;temporaria;amendoim-em-casca;Amendoim (em casca);Toneladas;kg/ha;869,0;869,0;1802,0;8436,0;37;2073
+2025;SE;permanente;mamao;Mamão;Toneladas;kg/ha;109,0;109,0;2656,0;7608,0;11;24366
+2025;SE;temporaria;feijao-em-grao;Feijão (em grão);Toneladas;kg/ha;2754,0;2724,0;1681,0;7264,0;56;617
+2025;SE;permanente;goiaba;Goiaba;Toneladas;kg/ha;142,0;142,0;2666,0;4454,0;4;18774
+2025;SE;temporaria;melancia;Melancia;Toneladas;kg/ha;167,0;167,0;3779,0;4433,0;12;22628
+2025;SE;temporaria;pimentao;Pimentão;Toneladas;kg/ha;46,0;46,0;920,0;4180,0;4;20000
+2025;SE;temporaria;abobora;Abóbora;Toneladas;kg/ha;285,0;285,0;3113,0;4095,0;7;10922
+2025;SE;temporaria;repolho;Repolho;Toneladas;kg/ha;10,0;10,0;300,0;1200,0;1;30000
+2025;SE;permanente;acerola;Acerola;Toneladas;kg/ha;14,0;14,0;140,0;308,0;1;10000
+2025;SE;temporaria;fava-em-grao;Fava (em grão);Toneladas;kg/ha;39,0;39,0;25,0;232,0;8;641
+2025;SE;permanente;graviola;Graviola;Toneladas;kg/ha;3,0;3,0;45,0;135,0;1;15000

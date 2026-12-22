@@ -23,6 +23,11 @@ import { NORTHEAST_STATES } from '../../data/fallbackStatesGeoJson';
 import type { MunicipalityProductionRecord, StateProductionRecord } from '../../types/pam';
 import { formatNumber } from '../../utils/formatters';
 import { generateCropPalette } from '../../utils/colorPalette';
+import {
+  computeClassBreaks,
+  getClassIndexForValue,
+  type ClassificationMethod,
+} from '../../utils/classification';
 
 export type DashboardMapMode = 'municipal' | 'state' | 'compare';
 export type MapColorPaletteId = 'auto-cultura' | 'terracota' | 'verde' | 'oliva' | 'azul' | 'vinho';
@@ -70,29 +75,29 @@ interface CropProductionMapProps {
   yearALabel?: string;
   yearBLabel?: string;
   unitLabel?: string;
+  yieldUnitLabel?: string;
   accentColor?: string;
   colorPalette?: MapColorPaletteId;
+  classificationMethod?: ClassificationMethod;
   showNavControls?: boolean;
   defaultZoom?: number;
   defaultSwipeActive?: boolean;
   heightClass?: string;
 }
 
-function getColorForValue(val: number, maxVal: number, steps: string[]): string {
-  if (!val || maxVal <= 0) return '#F8FAFC';
-  const ratio = val / maxVal;
-  if (ratio < 0.08) return steps[0];
-  if (ratio < 0.22) return steps[1];
-  if (ratio < 0.45) return steps[2];
-  if (ratio < 0.72) return steps[3];
-  return steps[4];
+function getColorForValue(val: number, breaks: number[], steps: string[]): string {
+  const idx = getClassIndexForValue(val, breaks, steps.length);
+  if (idx < 0) return '#F8FAFC';
+  return steps[Math.min(steps.length - 1, idx)];
 }
 
 function buildMunicipalGeoJsonLayer(
   muniGeoJson: GeoJSON.FeatureCollection,
   records: MunicipalityProductionRecord[],
-  maxVal: number,
+  breaks: number[],
   yearTitle: string,
+  unitLabel: string,
+  yieldUnitLabel: string,
   steps: string[],
   borderColor: string,
   blobUrls: string[]
@@ -137,7 +142,7 @@ function buildMunicipalGeoJsonLayer(
     uniqueValueInfos: records.map((rec) => ({
       value: rec.ibgeCode,
       symbol: new SimpleFillSymbol({
-        color: getColorForValue(rec.productionTons, maxVal, steps),
+        color: getColorForValue(rec.productionTons, breaks, steps),
         outline: { color: borderColor, width: 0.6 },
       }),
     })),
@@ -152,7 +157,7 @@ function buildMunicipalGeoJsonLayer(
       title: `{muniName} - {uf} (${yearTitle})`,
       content: (feature: { graphic: Graphic }) => {
         const a = feature.graphic.attributes;
-        return `Produção: <b>${formatNumber(Number(a.productionTons ?? 0))} t</b><br/>Rendimento: <b>${formatNumber(Number(a.yieldKgHa ?? 0))} kg/ha</b><br/>Área colhida: <b>${formatNumber(Number(a.harvestedAreaHa ?? 0))} ha</b>`;
+        return `Produção: <b>${formatNumber(Number(a.productionTons ?? 0))} ${unitLabel}</b><br/>Rendimento: <b>${formatNumber(Number(a.yieldKgHa ?? 0))} ${yieldUnitLabel}</b><br/>Área colhida: <b>${formatNumber(Number(a.harvestedAreaHa ?? 0))} ha</b>`;
       },
     },
   });
@@ -170,8 +175,10 @@ export const CropProductionMap: React.FC<CropProductionMapProps> = ({
   yearALabel = '2022',
   yearBLabel = '2024',
   unitLabel = 'toneladas',
+  yieldUnitLabel = 'kg/ha',
   accentColor = '#9A8C38',
   colorPalette = 'auto-cultura',
+  classificationMethod = 'jenks',
   showNavControls = true,
   defaultZoom = 4.35,
   defaultSwipeActive = true,
@@ -207,19 +214,22 @@ export const CropProductionMap: React.FC<CropProductionMapProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [showSwipeTip, setShowSwipeTip] = useState(false);
 
-  const maxValue = useMemo(() => {
+  const classBreaks = useMemo(() => {
+    let vals: number[];
     if (mode === 'municipal') {
-      return Math.max(1, ...municipalities.map((m) => m.productionTons));
-    }
-    if (mode === 'compare') {
-      return Math.max(
-        1,
+      vals = municipalities.map((m) => m.productionTons);
+    } else if (mode === 'compare') {
+      vals = [
         ...municipalitiesA.map((m) => m.productionTons),
-        ...municipalitiesB.map((m) => m.productionTons)
-      );
+        ...municipalitiesB.map((m) => m.productionTons),
+      ];
+    } else {
+      vals = stateRecords.map((s) => s.productionTons);
     }
-    return Math.max(1, ...stateRecords.map((s) => s.productionTons));
-  }, [mode, municipalities, municipalitiesA, municipalitiesB, stateRecords]);
+    return computeClassBreaks(vals, 5, classificationMethod);
+  }, [mode, municipalities, municipalitiesA, municipalitiesB, stateRecords, classificationMethod]);
+
+  const maxValue = classBreaks[classBreaks.length - 1] || 1;
 
   // Search items (municipalities or states) for the top-right magnifying glass widget
   const searchCandidates = useMemo(() => {
@@ -399,8 +409,10 @@ export const CropProductionMap: React.FC<CropProductionMapProps> = ({
           const muniLayer = buildMunicipalGeoJsonLayer(
             neMuniGeo,
             municipalities,
-            maxValue,
+            classBreaks,
             yearLabel,
+            unitLabel,
+            yieldUnitLabel,
             paletteSteps,
             paletteBorder,
             blobUrlsRef.current
@@ -418,7 +430,7 @@ export const CropProductionMap: React.FC<CropProductionMapProps> = ({
                 symbol: new SimpleMarkerSymbol({
                   style: 'circle',
                   size: Math.max(10, Math.min(28, 10 + (m.productionTons / maxValue) * 18)),
-                  color: getColorForValue(m.productionTons, maxValue, paletteSteps),
+                  color: getColorForValue(m.productionTons, classBreaks, paletteSteps),
                   outline: { color: paletteBorder, width: 1 },
                 }),
               })
@@ -486,7 +498,7 @@ export const CropProductionMap: React.FC<CropProductionMapProps> = ({
               return {
                 value: uf,
                 symbol: new SimpleFillSymbol({
-                  color: rec ? getColorForValue(rec.productionTons, maxValue, paletteSteps) : [255, 255, 255, 0.02],
+                  color: rec ? getColorForValue(rec.productionTons, classBreaks, paletteSteps) : [255, 255, 255, 0.02],
                   outline: {
                     color: isSelected ? '#1F4E37' : '#1E293B',
                     width: isSelected ? 2.6 : 1.05,
@@ -501,7 +513,7 @@ export const CropProductionMap: React.FC<CropProductionMapProps> = ({
               const uf = String(feature.graphic.attributes?.uf ?? '');
               const rec = stateRecords.find((r) => r.uf === uf);
               if (!rec) return 'Sem produção registrada na amostra.';
-              return `Produção (${yearLabel}): <b>${formatNumber(rec.productionTons)} t</b><br/>Rendimento: <b>${formatNumber(rec.yieldKgHa)} kg/ha</b><br/>Área colhida: <b>${formatNumber(rec.harvestedAreaHa)} ha</b>`;
+              return `Produção (${yearLabel}): <b>${formatNumber(rec.productionTons)} ${unitLabel}</b><br/>Rendimento: <b>${formatNumber(rec.yieldKgHa)} ${yieldUnitLabel}</b><br/>Área colhida: <b>${formatNumber(rec.harvestedAreaHa)} ha</b>`;
             },
           },
         });
@@ -518,8 +530,10 @@ export const CropProductionMap: React.FC<CropProductionMapProps> = ({
           layerA = buildMunicipalGeoJsonLayer(
             neMuniGeo,
             municipalitiesA,
-            maxValue,
+            classBreaks,
             yearALabel,
+            unitLabel,
+            yieldUnitLabel,
             paletteSteps,
             paletteBorder,
             blobUrlsRef.current
@@ -527,8 +541,10 @@ export const CropProductionMap: React.FC<CropProductionMapProps> = ({
           layerB = buildMunicipalGeoJsonLayer(
             neMuniGeo,
             municipalitiesB,
-            maxValue,
+            classBreaks,
             yearBLabel,
+            unitLabel,
+            yieldUnitLabel,
             paletteSteps,
             paletteBorder,
             blobUrlsRef.current
@@ -595,12 +611,16 @@ export const CropProductionMap: React.FC<CropProductionMapProps> = ({
     municipalitiesB,
     stateRecords,
     selectedUf,
+    classBreaks,
     maxValue,
     yearLabel,
     yearALabel,
     yearBLabel,
+    unitLabel,
+    yieldUnitLabel,
     swipeActive,
     colorPalette,
+    classificationMethod,
     accentColor,
     showNavControls,
     defaultZoom,
@@ -725,8 +745,8 @@ export const CropProductionMap: React.FC<CropProductionMapProps> = ({
 
         <div className={`flex flex-col items-center flex-1 max-w-md ${mode !== 'compare' ? 'mx-auto' : 'ml-auto mr-2'}`}>
           <div className="flex justify-between w-full text-[10px] font-bold text-slate-700 mb-0.5">
-            <span>1</span>
-            <span>{formatNumber(maxValue)}</span>
+            <span>{formatNumber(classBreaks[0] ?? 1)}</span>
+            <span>{formatNumber(classBreaks[5] ?? maxValue)}</span>
           </div>
           <div className="flex items-center gap-0 w-full">
             {paletteSteps.map((color) => (
@@ -738,10 +758,10 @@ export const CropProductionMap: React.FC<CropProductionMapProps> = ({
             ))}
           </div>
           <div className="flex justify-around w-full text-[10px] text-slate-600 mt-0.5 font-medium">
-            <span>{formatNumber(Math.round(maxValue * 0.12))}</span>
-            <span>{formatNumber(Math.round(maxValue * 0.3))}</span>
-            <span>{formatNumber(Math.round(maxValue * 0.55))}</span>
-            <span>{formatNumber(Math.round(maxValue * 0.8))}</span>
+            <span>{formatNumber(classBreaks[1] ?? 0)}</span>
+            <span>{formatNumber(classBreaks[2] ?? 0)}</span>
+            <span>{formatNumber(classBreaks[3] ?? 0)}</span>
+            <span>{formatNumber(classBreaks[4] ?? 0)}</span>
           </div>
           <span className="text-[10px] font-semibold text-slate-600 mt-0.5">
             (Unidade: {unitLabel})

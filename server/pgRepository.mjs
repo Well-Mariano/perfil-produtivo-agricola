@@ -10,6 +10,33 @@ export async function ensurePgSchema(pool) {
   await pool.query(sql);
 }
 
+export async function listAvailableDbCrops(pool) {
+  const res = await pool.query(`
+    WITH combined AS (
+      SELECT cultura_id, ano, codigo_ibge FROM pam_municipal
+      UNION ALL
+      SELECT cultura_id, ano, uf AS codigo_ibge FROM pam_estadual_extra
+    )
+    SELECT
+      cultura_id AS id,
+      MIN(ano) AS min_year,
+      MAX(ano) AS max_year,
+      COUNT(DISTINCT ano)::integer AS years_count,
+      COUNT(DISTINCT codigo_ibge)::integer AS records_count
+    FROM combined
+    GROUP BY cultura_id
+    ORDER BY cultura_id
+  `);
+
+  return res.rows.map((r) => ({
+    id: String(r.id).trim(),
+    minYear: Number(r.min_year),
+    maxYear: Number(r.max_year),
+    yearsCount: Number(r.years_count),
+    recordsCount: Number(r.records_count),
+  }));
+}
+
 export async function readSiteContentFromPg(pool) {
   const [culturasRes, recortesRes, estRes, muniRes, cmsRes] = await Promise.all([
     pool.query(`SELECT * FROM culturas ORDER BY categoria, ranking, nome`),
@@ -53,22 +80,26 @@ export async function readSiteContentFromPg(pool) {
   }
 
   const crops = culturasRes.rows.map((c) => {
+    const dataKey = String(
+      c.fonte_cultura_id || c.mapeamento_json?.sourceCropValue || c.id || ''
+    ).trim();
+
     const areaStats = {};
     for (const a of AREAS) areaStats[a] = {};
 
-    for (const r of recortesByCrop.get(c.id) ?? []) {
+    for (const r of recortesByCrop.get(dataKey) ?? []) {
       const a = String(r.recorte);
       if (!areaStats[a]) areaStats[a] = {};
       areaStats[a][Number(r.ano)] = {
         year: Number(r.ano),
         productionTons: Math.round(Number(r.producao_t ?? 0)),
-        yieldKgHa: Math.round(Number(r.rendimento_kg_ha ?? 0)),
+        yieldKgHa: Math.trunc(Number(r.rendimento_kg_ha ?? 0)),
         productionValueBRL: Math.round(Number(r.valor_brl ?? 0)),
         plantedAreaHa: Math.round(Number(r.area_plantada_ha ?? 0)),
         harvestedAreaHa: Math.round(Number(r.area_colhida_ha ?? 0)),
         nationalSharePct: Number(r.representatividade_nacional_pct ?? 0),
         nationalProductionTons: Math.round(Number(r.nacional_producao_t ?? 0)),
-        nationalYieldKgHa: Math.round(Number(r.nacional_rendimento_kg_ha ?? 0)),
+        nationalYieldKgHa: Math.trunc(Number(r.nacional_rendimento_kg_ha ?? 0)),
         nationalValueBRL: Math.round(Number(r.nacional_valor_brl ?? 0)),
       };
     }
@@ -93,19 +124,19 @@ export async function readSiteContentFromPg(pool) {
       }
     }
 
-    const stateStats = (estByCrop.get(c.id) ?? []).map((s) => ({
+    const stateStats = (estByCrop.get(dataKey) ?? []).map((s) => ({
       uf: String(s.uf).trim(),
       ufName: String(s.nome_uf).trim(),
       ibgeCode: String(s.codigo_uf).trim(),
       year: Number(s.ano),
       productionTons: Math.round(Number(s.producao_t ?? 0)),
-      yieldKgHa: Math.round(Number(s.rendimento_kg_ha ?? 0)),
+      yieldKgHa: Math.trunc(Number(s.rendimento_kg_ha ?? 0)),
       productionValueBRL: Math.round(Number(s.valor_brl ?? 0)),
       plantedAreaHa: Math.round(Number(s.area_plantada_ha ?? 0)),
       harvestedAreaHa: Math.round(Number(s.area_colhida_ha ?? 0)),
     }));
 
-    const municipalityStats = (muniByCrop.get(c.id) ?? []).map((m) => {
+    const municipalityStats = (muniByCrop.get(dataKey) ?? []).map((m) => {
       const areas = [];
       if (m.is_nordeste) areas.push('nordeste');
       if (m.is_sudene) areas.push('sudene');
@@ -118,7 +149,7 @@ export async function readSiteContentFromPg(pool) {
         year: Number(m.ano),
         areas,
         productionTons: Math.round(Number(m.producao_t ?? 0)),
-        yieldKgHa: Math.round(Number(m.rendimento_kg_ha ?? 0)),
+        yieldKgHa: Math.trunc(Number(m.rendimento_kg_ha ?? 0)),
         productionValueBRL: Math.round(Number(m.valor_brl ?? 0)),
         plantedAreaHa: Math.round(Number(m.area_plantada_ha ?? 0)),
         harvestedAreaHa: Math.round(Number(m.area_colhida_ha ?? 0)),
@@ -137,6 +168,12 @@ export async function readSiteContentFromPg(pool) {
       scientificName: c.nome_cientifico,
       characteristics: c.caracteristicas,
       accentColor: c.cor_hex,
+      quantityUnit: c.unidade_quantidade || 'toneladas',
+      yieldUnit: c.unidade_rendimento || 'kg/ha',
+      enableComparativo: c.habilitar_comparativo ?? true,
+      comparativoDisabledReason: c.motivo_sem_comparativo || '',
+      sourceCropId: dataKey || c.id,
+      dataMapping: c.mapeamento_json && Object.keys(c.mapeamento_json).length > 0 ? c.mapeamento_json : undefined,
       areaStats,
       stateStats,
       municipalityStats,
@@ -178,10 +215,19 @@ export async function saveCmsAndCropsToPg(pool, payload) {
     }
 
     if (Array.isArray(payload.crops)) {
+      const keepIds = payload.crops.map((c) => c.id);
+      if (keepIds.length > 0) {
+        await client.query(`DELETE FROM culturas WHERE NOT (id = ANY($1::text[]))`, [keepIds]);
+      }
+
       for (const c of payload.crops) {
+        const sourceCropId = String(c.sourceCropId || c.dataMapping?.sourceCropValue || c.id || '').trim();
         await client.query(
-          `INSERT INTO culturas (id, nome, categoria, ranking, cor_hex, imagem_url, texto_hover, nome_cientifico, caracteristicas, atualizado_em)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,NOW())
+          `INSERT INTO culturas (
+             id, nome, categoria, ranking, cor_hex, imagem_url, texto_hover, nome_cientifico, caracteristicas,
+             unidade_quantidade, unidade_rendimento, habilitar_comparativo, motivo_sem_comparativo, fonte_cultura_id, mapeamento_json, atualizado_em
+           )
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15::jsonb,NOW())
            ON CONFLICT (id) DO UPDATE SET
              nome = EXCLUDED.nome,
              categoria = EXCLUDED.categoria,
@@ -191,6 +237,12 @@ export async function saveCmsAndCropsToPg(pool, payload) {
              texto_hover = EXCLUDED.texto_hover,
              nome_cientifico = EXCLUDED.nome_cientifico,
              caracteristicas = EXCLUDED.caracteristicas,
+             unidade_quantidade = EXCLUDED.unidade_quantidade,
+             unidade_rendimento = EXCLUDED.unidade_rendimento,
+             habilitar_comparativo = EXCLUDED.habilitar_comparativo,
+             motivo_sem_comparativo = EXCLUDED.motivo_sem_comparativo,
+             fonte_cultura_id = EXCLUDED.fonte_cultura_id,
+             mapeamento_json = EXCLUDED.mapeamento_json,
              atualizado_em = NOW()`,
           [
             c.id,
@@ -202,6 +254,12 @@ export async function saveCmsAndCropsToPg(pool, payload) {
             c.hoverText ?? '',
             c.scientificName ?? '',
             c.characteristics ?? '',
+            c.quantityUnit ?? 'toneladas',
+            c.yieldUnit ?? 'kg/ha',
+            c.enableComparativo ?? true,
+            c.comparativoDisabledReason ?? '',
+            sourceCropId,
+            JSON.stringify(c.dataMapping ?? {}),
           ]
         );
       }

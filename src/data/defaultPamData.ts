@@ -226,6 +226,8 @@ export const DEFAULT_CROPS: CropItem[] = [
     characteristics:
       'Cultivado amplamente na faixa litorânea e em perímetros irrigados, o coco-da-baía abastece tanto o mercado de água de coco in natura quanto a agroindústria de leite de coco e coco ralado.',
     accentColor: '#2E6B4E',
+    quantityUnit: 'mil_frutos',
+    yieldUnit: 'frutos/ha',
     areaStats: buildMultiYearAreaStats({
       productionTons: 1_240_000,
       yieldKgHa: 11200,

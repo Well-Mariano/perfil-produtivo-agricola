@@ -276,8 +276,12 @@ export const NortheastMapSection: React.FC<NortheastMapSectionProps> = ({
                   Em <strong>{year}</strong>, a maior produção em destaque no estado de{' '}
                   <strong>{activeLeader.ufName}</strong> foi <strong>{activeLeader.crop.name}</strong>{' '}
                   (cultura {activeLeader.crop.category === 'permanente' ? 'permanente' : 'temporária'}),
-                  alcançando <strong>{formatNumber(activeLeader.productionTons)} toneladas</strong> e
-                  movimentando <strong>{formatCompactBRL(activeLeader.productionValueBRL)}</strong> em
+                  alcançando{' '}
+                  <strong>
+                    {formatNumber(activeLeader.productionTons)}{' '}
+                    {activeLeader.crop.quantityUnit === 'mil_frutos' ? 'mil frutos' : 'toneladas'}
+                  </strong>{' '}
+                  e movimentando <strong>{formatCompactBRL(activeLeader.productionValueBRL)}</strong> em
                   valor da produção, com área plantada de{' '}
                   <strong>{formatNumber(activeLeader.plantedAreaHa)} ha</strong> e área colhida de{' '}
                   <strong>{formatNumber(activeLeader.harvestedAreaHa)} ha</strong>.
@@ -293,7 +297,8 @@ export const NortheastMapSection: React.FC<NortheastMapSectionProps> = ({
                   <div className="bg-slate-50 rounded-lg p-2.5 border border-slate-200/70">
                     <span className="text-slate-500 block">Produção</span>
                     <strong className="text-sm text-slate-800">
-                      {formatNumber(activeLeader.productionTons)} t
+                      {formatNumber(activeLeader.productionTons)}{' '}
+                      {activeLeader.crop.quantityUnit === 'mil_frutos' ? 'mil frutos' : 't'}
                     </strong>
                   </div>
                   <div className="bg-slate-50 rounded-lg p-2.5 border border-slate-200/70">
@@ -305,7 +310,11 @@ export const NortheastMapSection: React.FC<NortheastMapSectionProps> = ({
                   <div className="bg-slate-50 rounded-lg p-2.5 border border-slate-200/70">
                     <span className="text-slate-500 block">Área Colhida / Rend.</span>
                     <strong className="text-sm text-slate-800">
-                      {formatNumber(activeLeader.harvestedAreaHa)} ha ({formatNumber(activeLeader.yieldKgHa)} kg/ha)
+                      {formatNumber(activeLeader.harvestedAreaHa)} ha (
+                      {formatNumber(activeLeader.yieldKgHa)}{' '}
+                      {activeLeader.crop.yieldUnit ||
+                        (activeLeader.crop.quantityUnit === 'mil_frutos' ? 'frutos/ha' : 'kg/ha')}
+                      )
                     </strong>
                   </div>
                 </div>

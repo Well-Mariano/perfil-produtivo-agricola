@@ -1,20 +1,35 @@
 -- ============================================================================
 -- Schema PostgreSQL — Perfil Produtivo Agrícola (Data Nordeste / SUDENE)
 -- Fonte dos dados: Pesquisa Agrícola Municipal (PAM / IBGE)
+-- Regra de Rendimento Agregado: TRUNC((producao * 1000) / area_colhida)
 -- ============================================================================
 
 CREATE TABLE IF NOT EXISTS culturas (
-  id              TEXT PRIMARY KEY,              -- ex: 'agave-sisal'
-  nome            TEXT NOT NULL,                 -- ex: 'Agave (Sisal)'
-  categoria       TEXT NOT NULL CHECK (categoria IN ('permanente', 'temporaria')),
-  ranking         INTEGER NOT NULL DEFAULT 99,
-  cor_hex         TEXT NOT NULL DEFAULT '#9A8C38',
-  imagem_url      TEXT NOT NULL DEFAULT '',
-  texto_hover     TEXT NOT NULL DEFAULT '',
-  nome_cientifico TEXT NOT NULL DEFAULT '',
-  caracteristicas TEXT NOT NULL DEFAULT '',
-  atualizado_em   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  id                      TEXT PRIMARY KEY,              -- ex: 'agave-sisal'
+  nome                    TEXT NOT NULL,                 -- ex: 'Agave (Sisal)'
+  categoria               TEXT NOT NULL CHECK (categoria IN ('permanente', 'temporaria')),
+  ranking                 INTEGER NOT NULL DEFAULT 99,
+  cor_hex                 TEXT NOT NULL DEFAULT '#9A8C38',
+  imagem_url              TEXT NOT NULL DEFAULT '',
+  texto_hover             TEXT NOT NULL DEFAULT '',
+  nome_cientifico         TEXT NOT NULL DEFAULT '',
+  caracteristicas         TEXT NOT NULL DEFAULT '',
+  unidade_quantidade      TEXT NOT NULL DEFAULT 'toneladas' CHECK (unidade_quantidade IN ('toneladas', 'mil_frutos')),
+  unidade_rendimento      TEXT NOT NULL DEFAULT 'kg/ha' CHECK (unidade_rendimento IN ('kg/ha', 'frutos/ha')),
+  habilitar_comparativo   BOOLEAN NOT NULL DEFAULT TRUE,
+  motivo_sem_comparativo  TEXT NOT NULL DEFAULT '',
+  fonte_cultura_id        TEXT NOT NULL DEFAULT '',      -- id_cultura na tabela pam_municipal (ex: 'graviola')
+  mapeamento_json         JSONB NOT NULL DEFAULT '{}'::jsonb,
+  atualizado_em           TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Migração idempotente para bancos que já executaram a versão anterior do schema
+ALTER TABLE culturas ADD COLUMN IF NOT EXISTS unidade_quantidade TEXT NOT NULL DEFAULT 'toneladas';
+ALTER TABLE culturas ADD COLUMN IF NOT EXISTS unidade_rendimento TEXT NOT NULL DEFAULT 'kg/ha';
+ALTER TABLE culturas ADD COLUMN IF NOT EXISTS habilitar_comparativo BOOLEAN NOT NULL DEFAULT TRUE;
+ALTER TABLE culturas ADD COLUMN IF NOT EXISTS motivo_sem_comparativo TEXT NOT NULL DEFAULT '';
+ALTER TABLE culturas ADD COLUMN IF NOT EXISTS fonte_cultura_id TEXT NOT NULL DEFAULT '';
+ALTER TABLE culturas ADD COLUMN IF NOT EXISTS mapeamento_json JSONB NOT NULL DEFAULT '{}'::jsonb;
 
 CREATE TABLE IF NOT EXISTS municipios (
   codigo_ibge   CHAR(7) PRIMARY KEY,             -- ex: '2906006'
@@ -34,23 +49,25 @@ CREATE INDEX IF NOT EXISTS idx_municipios_uf ON municipios (uf);
 CREATE INDEX IF NOT EXISTS idx_municipios_recortes ON municipios (is_nordeste, is_sudene, is_semiarido, is_caatinga);
 
 CREATE TABLE IF NOT EXISTS pam_municipal (
-  cultura_id       TEXT NOT NULL REFERENCES culturas(id) ON DELETE CASCADE,
+  cultura_id       TEXT NOT NULL,                -- ex: 'graviola', 'sisal-ou-agave-fibra' (base bruta PAM, independente dos cards)
   codigo_ibge      CHAR(7) NOT NULL REFERENCES municipios(codigo_ibge) ON DELETE CASCADE,
   ano              INTEGER NOT NULL,
-  producao_t       DOUBLE PRECISION NOT NULL DEFAULT 0,
-  valor_brl        DOUBLE PRECISION NOT NULL DEFAULT 0, -- em R$ (se a PAM vier em mil reais, multiplicar por 1000 na carga)
+  producao_t       DOUBLE PRECISION NOT NULL DEFAULT 0, -- toneladas ou mil frutos (conforme culturas.unidade_quantidade)
+  valor_brl        DOUBLE PRECISION NOT NULL DEFAULT 0, -- em R$ (mil reais * 1000)
   area_plantada_ha DOUBLE PRECISION NOT NULL DEFAULT 0,
   area_colhida_ha  DOUBLE PRECISION NOT NULL DEFAULT 0,
-  rendimento_kg_ha DOUBLE PRECISION NOT NULL DEFAULT 0,
+  rendimento_kg_ha INTEGER NOT NULL DEFAULT 0,          -- kg/ha ou frutos/ha truncado
   PRIMARY KEY (cultura_id, codigo_ibge, ano)
 );
+
+-- Desvincula FK antiga (caso já criada) para que excluir um card em "culturas" nunca apague os dados brutos da PAM
+ALTER TABLE pam_municipal DROP CONSTRAINT IF EXISTS pam_municipal_cultura_id_fkey;
 
 CREATE INDEX IF NOT EXISTS idx_pam_municipal_ano ON pam_municipal (ano);
 CREATE INDEX IF NOT EXISTS idx_pam_municipal_cultura_ano ON pam_municipal (cultura_id, ano);
 
--- Tabela opcional para totais estaduais (preenchida quando não houver base municipal do Brasil inteiro)
 CREATE TABLE IF NOT EXISTS pam_estadual_extra (
-  cultura_id       TEXT NOT NULL REFERENCES culturas(id) ON DELETE CASCADE,
+  cultura_id       TEXT NOT NULL,
   uf               CHAR(2) NOT NULL,
   nome_uf          TEXT NOT NULL,
   codigo_uf        CHAR(2) NOT NULL,
@@ -59,11 +76,12 @@ CREATE TABLE IF NOT EXISTS pam_estadual_extra (
   valor_brl        DOUBLE PRECISION NOT NULL DEFAULT 0,
   area_plantada_ha DOUBLE PRECISION NOT NULL DEFAULT 0,
   area_colhida_ha  DOUBLE PRECISION NOT NULL DEFAULT 0,
-  rendimento_kg_ha DOUBLE PRECISION NOT NULL DEFAULT 0,
+  rendimento_kg_ha INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (cultura_id, uf, ano)
 );
 
--- Armazena os layouts editáveis do Page Builder (Puck): chaves 'home' e 'painel'
+ALTER TABLE pam_estadual_extra DROP CONSTRAINT IF EXISTS pam_estadual_extra_cultura_id_fkey;
+
 CREATE TABLE IF NOT EXISTS cms_conteudo (
   chave         TEXT PRIMARY KEY,                -- 'home' | 'painel' | 'meta'
   dados_json    JSONB NOT NULL,
@@ -72,7 +90,7 @@ CREATE TABLE IF NOT EXISTS cms_conteudo (
 
 -- ============================================================================
 -- VIEW: Consolidação Estadual por Cultura e Ano
--- Usa pam_municipal quando houver registros para a UF; complementa com pam_estadual_extra
+-- Rendimento calculado pela regra oficial: TRUNC((producao * 1000) / area_colhida)
 -- ============================================================================
 CREATE OR REPLACE VIEW vw_pam_estadual AS
 WITH muni_agg AS (
@@ -88,8 +106,8 @@ WITH muni_agg AS (
     SUM(p.area_colhida_ha) AS area_colhida_ha,
     CASE
       WHEN SUM(p.area_colhida_ha) > 0
-      THEN ROUND(((SUM(p.producao_t) * 1000.0) / SUM(p.area_colhida_ha))::numeric, 1)::double precision
-      ELSE AVG(p.rendimento_kg_ha)
+      THEN TRUNC(((SUM(p.producao_t) * 1000.0) / SUM(p.area_colhida_ha))::numeric, 0)::integer
+      ELSE 0
     END AS rendimento_kg_ha
   FROM pam_municipal p
   JOIN municipios m ON m.codigo_ibge = p.codigo_ibge
@@ -107,7 +125,11 @@ SELECT
   e.valor_brl,
   e.area_plantada_ha,
   e.area_colhida_ha,
-  e.rendimento_kg_ha
+  CASE
+    WHEN e.area_colhida_ha > 0
+    THEN TRUNC(((e.producao_t * 1000.0) / e.area_colhida_ha)::numeric, 0)::integer
+    ELSE e.rendimento_kg_ha
+  END AS rendimento_kg_ha
 FROM pam_estadual_extra e
 WHERE NOT EXISTS (
   SELECT 1
@@ -119,19 +141,20 @@ WHERE NOT EXISTS (
 
 -- ============================================================================
 -- VIEW: Consolidação por Recorte Territorial (Nordeste, Sudene, Semiárido, Caatinga, Nacional)
+-- Rendimento calculado pela regra oficial: TRUNC((producao * 1000) / area_colhida)
 -- ============================================================================
 CREATE OR REPLACE VIEW vw_pam_recortes AS
 WITH recortes_base AS (
-  SELECT p.cultura_id, p.ano, 'nordeste'::text AS recorte, p.producao_t, p.valor_brl, p.area_plantada_ha, p.area_colhida_ha, p.rendimento_kg_ha
+  SELECT p.cultura_id, p.ano, 'nordeste'::text AS recorte, p.producao_t, p.valor_brl, p.area_plantada_ha, p.area_colhida_ha
   FROM pam_municipal p JOIN municipios m ON m.codigo_ibge = p.codigo_ibge WHERE m.is_nordeste
   UNION ALL
-  SELECT p.cultura_id, p.ano, 'sudene'::text AS recorte, p.producao_t, p.valor_brl, p.area_plantada_ha, p.area_colhida_ha, p.rendimento_kg_ha
+  SELECT p.cultura_id, p.ano, 'sudene'::text AS recorte, p.producao_t, p.valor_brl, p.area_plantada_ha, p.area_colhida_ha
   FROM pam_municipal p JOIN municipios m ON m.codigo_ibge = p.codigo_ibge WHERE m.is_sudene
   UNION ALL
-  SELECT p.cultura_id, p.ano, 'semiarido'::text AS recorte, p.producao_t, p.valor_brl, p.area_plantada_ha, p.area_colhida_ha, p.rendimento_kg_ha
+  SELECT p.cultura_id, p.ano, 'semiarido'::text AS recorte, p.producao_t, p.valor_brl, p.area_plantada_ha, p.area_colhida_ha
   FROM pam_municipal p JOIN municipios m ON m.codigo_ibge = p.codigo_ibge WHERE m.is_semiarido
   UNION ALL
-  SELECT p.cultura_id, p.ano, 'caatinga'::text AS recorte, p.producao_t, p.valor_brl, p.area_plantada_ha, p.area_colhida_ha, p.rendimento_kg_ha
+  SELECT p.cultura_id, p.ano, 'caatinga'::text AS recorte, p.producao_t, p.valor_brl, p.area_plantada_ha, p.area_colhida_ha
   FROM pam_municipal p JOIN municipios m ON m.codigo_ibge = p.codigo_ibge WHERE m.is_caatinga
 ),
 nacional AS (
@@ -142,8 +165,8 @@ nacional AS (
     SUM(valor_brl) AS nacional_valor_brl,
     CASE
       WHEN SUM(area_colhida_ha) > 0
-      THEN ROUND(((SUM(producao_t) * 1000.0) / SUM(area_colhida_ha))::numeric, 1)::double precision
-      ELSE AVG(rendimento_kg_ha)
+      THEN TRUNC(((SUM(producao_t) * 1000.0) / SUM(area_colhida_ha))::numeric, 0)::integer
+      ELSE 0
     END AS nacional_rendimento_kg_ha
   FROM vw_pam_estadual
   GROUP BY cultura_id, ano
@@ -158,8 +181,8 @@ SELECT
   SUM(r.area_colhida_ha) AS area_colhida_ha,
   CASE
     WHEN SUM(r.area_colhida_ha) > 0
-    THEN ROUND(((SUM(r.producao_t) * 1000.0) / SUM(r.area_colhida_ha))::numeric, 1)::double precision
-    ELSE AVG(r.rendimento_kg_ha)
+    THEN TRUNC(((SUM(r.producao_t) * 1000.0) / SUM(r.area_colhida_ha))::numeric, 0)::integer
+    ELSE 0
   END AS rendimento_kg_ha,
   COALESCE(n.nacional_producao_t, SUM(r.producao_t)) AS nacional_producao_t,
   COALESCE(n.nacional_valor_brl, SUM(r.valor_brl)) AS nacional_valor_brl,

@@ -1,21 +1,21 @@
-﻿ano_referencia;categoria;ranking_ne_qtd;top10_destaque;cultura_id;cultura_nome;cultura_cod_sidra;unidade_quantidade;representatividade_ne_qtd_pct;producao_nordeste;producao_brasil;representatividade_ne_valor_pct;valor_nordeste_mil_reais;valor_brasil_mil_reais;area_plantada_nordeste_ha;area_colhida_nordeste_ha;municipios_produtores_ne
-2025;permanente;1;Sim;sisal-ou-agave-fibra;Sisal ou agave (fibra);2744;Toneladas;100.0;94864.0;94864.0;100.0;384219.0;384219.0;99435.0;99135.0;69
-2025;permanente;2;Sim;castanha-de-caju;Castanha de caju;2725;Toneladas;99.31;113954.0;114749.0;99.61;570195.0;572430.0;484790.0;464891.0;760
-2025;permanente;3;Sim;graviola;Graviola;83387;Toneladas;98.75;170660.0;172824.0;98.01;701283.0;715536.0;6257.0;6159.0;168
-2025;permanente;4;Sim;acerola;Acerola;83385;Toneladas;90.12;143004.0;158687.0;89.4;415174.0;464412.0;8034.0;8010.0;361
-2025;permanente;5;Sim;manga;Manga;2737;Toneladas;83.61;1593235.0;1905559.0;81.6;2995019.0;3670410.0;70646.0;70582.0;701
-2025;permanente;6;Sim;coco-da-baia;Coco-da-baía;2727;Toneladas;80.57;1626148.0;2018298.0;70.82;1398365.0;1974662.0;153510.0;153212.0;824
-2025;permanente;7;Sim;maracuja;Maracujá;2738;Toneladas;71.24;615883.0;864518.0;66.27;1932351.0;2915796.0;36085.0;35999.0;565
-2025;permanente;8;Sim;guarana-semente;Guaraná (semente);2732;Toneladas;62.13;1683.0;2709.0;47.2;40941.0;86738.0;5479.0;5479.0;24
-2025;permanente;9;Sim;mamao;Mamão;2736;Toneladas;52.73;611189.0;1158987.0;42.07;1054443.0;2506679.0;15640.0;15595.0;405
-2025;permanente;10;Sim;goiaba;Goiaba;2731;Toneladas;48.13;290909.0;604455.0;43.55;698062.0;1603005.0;12019.0;11763.0;421
-2025;temporaria;1;Sim;fava-em-grao;Fava (em grão);2701;Toneladas;99.1;10934.0;11033.0;98.66;130013.0;131785.0;33732.0;30488.0;477
-2025;temporaria;2;Sim;melao;Melão;2710;Toneladas;97.55;688578.0;705848.0;95.99;1288197.0;1342079.0;25272.0;25102.0;86
-2025;temporaria;3;Sim;mamona-baga;Mamona (baga);2707;Toneladas;94.56;41246.0;43617.0;95.57;164500.0;172129.0;47234.0;47024.0;80
-2025;temporaria;4;Sim;batata-doce;Batata-doce;2694;Toneladas;46.02;489464.0;1063500.0;50.19;972809.0;1938078.0;34749.0;34309.0;652
-2025;temporaria;5;Sim;inhame;Inhame;83382;Toneladas;40.15;119211.0;296934.0;63.85;706657.0;1106708.0;10552.0;10545.0;166
-2025;temporaria;6;Sim;abacaxi;Abacaxi;2688;Toneladas;38.76;618889.0;1596703.0;34.7;1699839.0;4898799.0;22611.0;22446.0;284
-2025;temporaria;7;Sim;melancia;Melancia;2709;Toneladas;37.71;848954.0;2251431.0;30.07;842673.0;2802702.0;39902.0;37397.0;653
-2025;temporaria;8;Sim;milho-verde;Milho verde;83377;Toneladas;34.64;294737.0;850912.0;33.21;502633.0;1513481.0;54278.0;47150.0;478
-2025;temporaria;9;Sim;pimentao;Pimentão;83376;Toneladas;26.7;102275.0;383050.0;29.68;464762.0;1565691.0;3541.0;3541.0;167
-2025;temporaria;10;Sim;mandioca;Mandioca;2708;Toneladas;22.55;4501104.0;19961847.0;19.09;3613984.0;18934668.0;459720.0;440126.0;1541
+﻿ano_referencia;categoria;ranking_ne_qtd;top10_destaque;cultura_id;cultura_nome;cultura_cod_sidra;unidade_quantidade;unidade_rendimento;representatividade_ne_qtd_pct;producao_nordeste;producao_brasil;rendimento_nordeste_trunc;rendimento_brasil_trunc;representatividade_ne_valor_pct;valor_nordeste_mil_reais;valor_brasil_mil_reais;area_plantada_nordeste_ha;area_colhida_nordeste_ha;municipios_produtores_ne
+2025;permanente;1;Sim;sisal-ou-agave-fibra;Sisal ou agave (fibra);2744;Toneladas;kg/ha;100,0;94864,0;94864,0;956;956;100,0;384219,0;384219,0;99435,0;99135,0;69
+2025;permanente;2;Sim;castanha-de-caju;Castanha de caju;2725;Toneladas;kg/ha;99,31;113954,0;114749,0;245;246;99,61;570195,0;572430,0;484790,0;464891,0;760
+2025;permanente;3;Sim;graviola;Graviola;83387;Toneladas;kg/ha;98,75;170660,0;172824,0;27709;26907;98,01;701283,0;715536,0;6257,0;6159,0;168
+2025;permanente;4;Sim;acerola;Acerola;83385;Toneladas;kg/ha;90,12;143004,0;158687,0;17853;16362;89,4;415174,0;464412,0;8034,0;8010,0;361
+2025;permanente;5;Sim;manga;Manga;2737;Toneladas;kg/ha;83,61;1593235,0;1905559,0;22572;21533;81,6;2995019,0;3670410,0;70646,0;70582,0;701
+2025;permanente;6;Sim;coco-da-baia;Coco-da-baía;2727;Mil frutos;Frutos/ha;80,57;1626148,0;2018298,0;10613;10796;70,82;1398365,0;1974662,0;153510,0;153212,0;824
+2025;permanente;7;Sim;maracuja;Maracujá;2738;Toneladas;kg/ha;71,24;615883,0;864518,0;17108;17330;66,27;1932351,0;2915796,0;36085,0;35999,0;565
+2025;permanente;8;Sim;guarana-semente;Guaraná (semente);2732;Toneladas;kg/ha;62,13;1683,0;2709,0;307;290;47,2;40941,0;86738,0;5479,0;5479,0;24
+2025;permanente;9;Sim;mamao;Mamão;2736;Toneladas;kg/ha;52,73;611189,0;1158987,0;39191;41192;42,07;1054443,0;2506679,0;15640,0;15595,0;405
+2025;permanente;10;Sim;goiaba;Goiaba;2731;Toneladas;kg/ha;48,13;290909,0;604455,0;24730;25198;43,55;698062,0;1603005,0;12019,0;11763,0;421
+2025;temporaria;1;Sim;fava-em-grao;Fava (em grão);2701;Toneladas;kg/ha;99,1;10934,0;11033,0;358;360;98,66;130013,0;131785,0;33732,0;30488,0;477
+2025;temporaria;2;Sim;melao;Melão;2710;Toneladas;kg/ha;97,55;688578,0;705848,0;27431;26497;95,99;1288197,0;1342079,0;25272,0;25102,0;86
+2025;temporaria;3;Sim;mamona-baga;Mamona (baga);2707;Toneladas;kg/ha;94,56;41246,0;43617,0;877;887;95,57;164500,0;172129,0;47234,0;47024,0;80
+2025;temporaria;4;Sim;batata-doce;Batata-doce;2694;Toneladas;kg/ha;46,02;489464,0;1063500,0;14266;15646;50,19;972809,0;1938078,0;34749,0;34309,0;652
+2025;temporaria;5;Sim;inhame;Inhame;83382;Toneladas;kg/ha;40,15;119211,0;296934,0;11304;16607;63,85;706657,0;1106708,0;10552,0;10545,0;166
+2025;temporaria;6;Sim;abacaxi;Abacaxi;2688;Mil frutos;Frutos/ha;38,76;618889,0;1596703,0;27572;26250;34,7;1699839,0;4898799,0;22611,0;22446,0;284
+2025;temporaria;7;Sim;melancia;Melancia;2709;Toneladas;kg/ha;37,71;848954,0;2251431,0;22701;24674;30,07;842673,0;2802702,0;39902,0;37397,0;653
+2025;temporaria;8;Sim;milho-verde;Milho verde;83377;Toneladas;kg/ha;34,64;294737,0;850912,0;6251;9345;33,21;502633,0;1513481,0;54278,0;47150,0;478
+2025;temporaria;9;Sim;pimentao;Pimentão;83376;Toneladas;kg/ha;26,7;102275,0;383050,0;28883;33946;29,68;464762,0;1565691,0;3541,0;3541,0;167
+2025;temporaria;10;Sim;mandioca;Mandioca;2708;Toneladas;kg/ha;22,55;4501104,0;19961847,0;10226;15707;19,09;3613984,0;18934668,0;459720,0;440126,0;1541

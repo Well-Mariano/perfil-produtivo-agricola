@@ -49,6 +49,21 @@ export interface MunicipalityProductionRecord {
   lng: number;
 }
 
+export type CropQuantityUnit = 'toneladas' | 'mil_frutos';
+export type CropYieldUnit = 'kg/ha' | 'frutos/ha';
+
+export interface CropDataMapping {
+  tableName: string;
+  sourceCropValue: string;
+  ibgeCodeField: string;
+  yearField: string;
+  productionField: string;
+  yieldField: string;
+  valueField: string;
+  plantedAreaField: string;
+  harvestedAreaField: string;
+}
+
 export interface CropItem {
   id: string;
   rank: number;
@@ -59,6 +74,13 @@ export interface CropItem {
   scientificName: string;
   characteristics: string;
   accentColor: string;
+  quantityUnit?: CropQuantityUnit;
+  yieldUnit?: CropYieldUnit;
+  enableComparativo?: boolean;
+  comparativoDisabledReason?: string;
+  /** Identificador da cultura na base de dados PAM (ex: 'graviola', 'sisal-ou-agave-fibra') */
+  sourceCropId?: string;
+  dataMapping?: CropDataMapping;
   areaStats: Record<AreaOfInterest, Record<number, CropYearStats>>;
   stateStats: StateProductionRecord[];
   municipalityStats: MunicipalityProductionRecord[];
@@ -80,6 +102,14 @@ export interface SiteContent {
   homeLayout: PuckData;
   dashboardLayout: PuckData;
   crops: CropItem[];
+}
+
+export interface DbCropOption {
+  id: string;
+  minYear: number;
+  maxYear: number;
+  yearsCount: number;
+  recordsCount: number;
 }
 
 export type PersistenceMode = 'api' | 'static';

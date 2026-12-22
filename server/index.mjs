@@ -3,7 +3,12 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import pg from 'pg';
 import { loadEnvFile, ROOT_DIR } from '../scripts/loadEnv.mjs';
-import { ensurePgSchema, readSiteContentFromPg, saveCmsAndCropsToPg } from './pgRepository.mjs';
+import {
+  ensurePgSchema,
+  listAvailableDbCrops,
+  readSiteContentFromPg,
+  saveCmsAndCropsToPg,
+} from './pgRepository.mjs';
 
 loadEnvFile();
 
@@ -43,6 +48,40 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (req.url === '/api/db-crops' && req.method === 'GET') {
+    try {
+      if (pool) {
+        const items = await listAvailableDbCrops(pool);
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: true, storage: 'postgresql', items }));
+        return;
+      }
+
+      const raw = await fs.readFile(DATA_FILE, 'utf-8').catch(() => null);
+      const parsed = raw ? JSON.parse(raw) : null;
+      const items = Array.isArray(parsed?.crops)
+        ? parsed.crops.map((c) => {
+            const years = Array.from(
+              new Set((c.municipalityStats ?? []).map((m) => Number(m.year)).filter(Boolean))
+            ).sort((a, b) => a - b);
+            return {
+              id: c.sourceCropId || c.id,
+              minYear: years[0] ?? parsed.defaultYear ?? 2024,
+              maxYear: years[years.length - 1] ?? parsed.defaultYear ?? 2024,
+              yearsCount: years.length,
+              recordsCount: (c.municipalityStats ?? []).length,
+            };
+          })
+        : [];
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: true, storage: 'file', items }));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: String(err), items: [] }));
+    }
+    return;
+  }
+
   if (req.url === '/api/content' && req.method === 'GET') {
     try {
       if (pool) {
@@ -77,8 +116,16 @@ const server = http.createServer(async (req, res) => {
         const parsed = JSON.parse(body);
         if (pool) {
           await saveCmsAndCropsToPg(pool, parsed);
+          const refreshed = await readSiteContentFromPg(pool);
           res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-          res.end(JSON.stringify({ ok: true, storage: 'postgresql', updatedAt: parsed.updatedAt }));
+          res.end(
+            JSON.stringify({
+              ok: true,
+              storage: 'postgresql',
+              updatedAt: parsed.updatedAt,
+              content: refreshed,
+            })
+          );
           return;
         }
 
