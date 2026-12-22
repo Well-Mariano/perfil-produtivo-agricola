@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Render } from '@measured/puck';
 import { useSiteContent } from '../context/ContentContext';
@@ -6,22 +6,29 @@ import { createDashboardPuckConfig } from '../editor/dashboardPuckConfig';
 
 export const CultureDashboardPage: React.FC = () => {
   const { cropId } = useParams<{ cropId: string }>();
-  const { content, loading } = useSiteContent();
+  const { content, loading, loadingCropId, ensureCropDetailsLoaded } = useSiteContent();
 
   const crop = useMemo(
     () => content.crops.find((c) => c.id === cropId) ?? content.crops[0],
     [content.crops, cropId]
   );
 
+  // Lazy-loads ./data/culturas/<id>.json when running on the fast split static bundle (DATANE)
+  useEffect(() => {
+    if (crop?.id && crop.detailsSplit) {
+      ensureCropDetailsLoaded(crop.id);
+    }
+  }, [crop?.id, crop?.detailsSplit, ensureCropDetailsLoaded]);
+
   const config = useMemo(
     () => (crop ? createDashboardPuckConfig(crop, false) : null),
     [crop]
   );
 
-  if (loading) {
+  if (loading || (crop?.detailsSplit && loadingCropId === crop.id)) {
     return (
       <div className="min-h-screen flex items-center justify-center text-slate-500 text-sm">
-        Carregando painel da cultura...
+        Carregando dados da cultura...
       </div>
     );
   }

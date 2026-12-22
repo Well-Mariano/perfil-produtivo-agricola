@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { useSiteContent } from '../../context/ContentContext';
+import { IS_READONLY_MODE } from '../../config/appMode';
 import { CropProductionMap, type MapColorPaletteId } from '../maps/CropProductionMap';
 import { RankingBarChart } from '../charts/RankingBarChart';
 import type { AreaOfInterest, CropItem } from '../../types/pam';
@@ -692,13 +693,15 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
             )}
             {!isEditorPreview && (
               <>
-                <Link
-                  to="/editor/painel"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-white/15 hover:bg-white/25 transition-colors font-medium"
-                >
-                  <Pencil className="w-3.5 h-3.5" />
-                  <span className="hidden md:inline">Editar Painel</span>
-                </Link>
+                {!IS_READONLY_MODE && (
+                  <Link
+                    to="/editor/painel"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-white/15 hover:bg-white/25 transition-colors font-medium"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                    <span className="hidden md:inline">Editar Painel</span>
+                  </Link>
+                )}
                 <Link
                   to="/"
                   className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded hover:bg-white/15 transition-colors font-semibold"

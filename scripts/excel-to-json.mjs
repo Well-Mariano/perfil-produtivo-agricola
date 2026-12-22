@@ -2,6 +2,7 @@ import path from 'node:path';
 import fs from 'node:fs/promises';
 import { ROOT_DIR } from './loadEnv.mjs';
 import { parsePamExcelWorkbook } from './excelParser.mjs';
+import { writeStaticDataBundle } from './writeStaticDataBundle.mjs';
 
 const fileArg = process.argv[2];
 if (!fileArg) {
@@ -10,7 +11,9 @@ if (!fileArg) {
 }
 
 const excelPath = path.resolve(process.cwd(), fileArg);
-const outPath = path.join(ROOT_DIR, 'public', 'data', 'conteudo.json');
+const dataDir = path.join(ROOT_DIR, 'public', 'data');
+const legacyPath = path.join(dataDir, 'conteudo.json');
+const sitePath = path.join(dataDir, 'site.json');
 
 const { culturas, municipios, pamMunicipal, pamEstadualExtra } = parsePamExcelWorkbook(excelPath);
 const muniByCode = new Map(municipios.map((m) => [m.codigo_ibge, m]));
@@ -22,12 +25,15 @@ const yearsSet = new Set([
 const availableYears = Array.from(yearsSet).sort((a, b) => a - b);
 const defaultYear = availableYears[availableYears.length - 1] ?? 2024;
 
-// Preserve existing homeLayout / dashboardLayout if public/data/conteudo.json already exists
+// Preserve existing homeLayout / dashboardLayout if public/data/site.json or conteudo.json already exists
 let existing = null;
-try {
-  existing = JSON.parse(await fs.readFile(outPath, 'utf-8'));
-} catch {
-  existing = null;
+for (const candidate of [sitePath, legacyPath]) {
+  try {
+    existing = JSON.parse(await fs.readFile(candidate, 'utf-8'));
+    break;
+  } catch {
+    // try next
+  }
 }
 
 const AREAS = ['nordeste', 'sudene', 'semiarido', 'caatinga'];
@@ -187,6 +193,7 @@ const output = {
   crops,
 };
 
-await fs.mkdir(path.dirname(outPath), { recursive: true });
-await fs.writeFile(outPath, JSON.stringify(output, null, 2), 'utf-8');
-console.log(`Gerado com sucesso: ${outPath} (${crops.length} culturas, anos: ${availableYears.join(', ')})`);
+const summary = await writeStaticDataBundle(dataDir, output, { cleanLegacyMonolith: true });
+console.log(
+  `Gerado com sucesso em ${dataDir}: site.json (${summary.siteKB} KB) + ${summary.cropsCount} culturas (${summary.totalCropsKB} KB) | anos: ${availableYears.join(', ')}`
+);

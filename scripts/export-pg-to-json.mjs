@@ -1,8 +1,8 @@
-import fs from 'node:fs/promises';
 import path from 'node:path';
 import pg from 'pg';
 import { loadEnvFile, ROOT_DIR } from './loadEnv.mjs';
 import { readSiteContentFromPg } from '../server/pgRepository.mjs';
+import { writeStaticDataBundle } from './writeStaticDataBundle.mjs';
 
 loadEnvFile();
 
@@ -12,16 +12,17 @@ if (!databaseUrl) {
   process.exit(1);
 }
 
-const outPath = path.join(ROOT_DIR, 'public', 'data', 'conteudo.json');
+const dataDir = path.join(ROOT_DIR, 'public', 'data');
 const pool = new pg.Pool({ connectionString: databaseUrl });
 
 try {
   const data = await readSiteContentFromPg(pool);
-  await fs.mkdir(path.dirname(outPath), { recursive: true });
-  await fs.writeFile(outPath, JSON.stringify(data, null, 2), 'utf-8');
-  console.log(
-    `Exportado com sucesso do PostgreSQL para ${outPath} (${data.crops.length} culturas, anos: ${data.availableYears.join(', ')})`
-  );
+  const summary = await writeStaticDataBundle(dataDir, data, { cleanLegacyMonolith: true });
+  console.log(`\nExportação concluída do PostgreSQL para: ${dataDir}`);
+  console.log(`  - site.json           : ${summary.siteKB} KB (Página Inicial + Mapa Estadual + Cards)`);
+  console.log(`  - culturas/*.json     : ${summary.cropsCount} arquivos (${summary.totalCropsKB} KB no total)`);
+  console.log(`  - Anos disponíveis    : ${data.availableYears.join(', ')}`);
+  console.log('\nPara atualizar somente dados/textos no DATANE, envie esta pasta data/ para a equipe de TI.\n');
 } catch (err) {
   console.error('Erro ao exportar do PostgreSQL:', err);
   process.exitCode = 1;

@@ -81,8 +81,18 @@ export interface CropItem {
   /** Identificador da cultura na base de dados PAM (ex: 'graviola', 'sisal-ou-agave-fibra') */
   sourceCropId?: string;
   dataMapping?: CropDataMapping;
+  /** Quando true, municipalityStats fica em ./data/culturas/<id>.json e é carregado sob demanda */
+  detailsSplit?: boolean;
   areaStats: Record<AreaOfInterest, Record<number, CropYearStats>>;
   stateStats: StateProductionRecord[];
+  municipalityStats: MunicipalityProductionRecord[];
+}
+
+export interface CropDetailsPayload {
+  id: string;
+  updatedAt?: string;
+  areaStats?: Record<AreaOfInterest, Record<number, CropYearStats>>;
+  stateStats?: StateProductionRecord[];
   municipalityStats: MunicipalityProductionRecord[];
 }
 

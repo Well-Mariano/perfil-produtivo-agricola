@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:publico": "node scripts/build-publico.mjs",
     "preview": "vite preview",
     "server": "node server/index.mjs",
     "db:template": "node scripts/create-excel-template.mjs",

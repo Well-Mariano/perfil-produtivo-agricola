@@ -1,7 +1,8 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   clearLocalDraft,
   exportContentAsJsonFile,
+  fetchStaticCropDetails,
   getDefaultSiteContent,
   getPersistenceMode,
   loadSiteContent,
@@ -13,9 +14,11 @@ import type { Data as PuckData } from '@measured/puck';
 interface ContentContextValue {
   content: SiteContent;
   loading: boolean;
+  loadingCropId: string | null;
   source: 'api' | 'local' | 'static-file' | 'default';
   persistenceMode: PersistenceMode;
   statusMessage: string | null;
+  ensureCropDetailsLoaded: (cropId: string) => Promise<void>;
   updateHomeLayout: (layout: PuckData) => Promise<void>;
   updateDashboardLayout: (layout: PuckData) => Promise<void>;
   updateCrops: (crops: CropItem[]) => Promise<void>;
@@ -30,9 +33,11 @@ const ContentContext = createContext<ContentContextValue | null>(null);
 export const ContentProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [content, setContent] = useState<SiteContent>(getDefaultSiteContent);
   const [loading, setLoading] = useState(true);
+  const [loadingCropId, setLoadingCropId] = useState<string | null>(null);
   const [source, setSource] = useState<'api' | 'local' | 'static-file' | 'default'>('default');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const persistenceMode = getPersistenceMode();
+  const inFlightCropsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     let active = true;
@@ -46,6 +51,48 @@ export const ContentProvider: React.FC<{ children: React.ReactNode }> = ({ child
       active = false;
     };
   }, []);
+
+  const ensureCropDetailsLoaded = useCallback(
+    async (cropId: string) => {
+      const target = content.crops.find((c) => c.id === cropId);
+      if (!target || !target.detailsSplit) return;
+      if (inFlightCropsRef.current.has(cropId)) return;
+
+      inFlightCropsRef.current.add(cropId);
+      setLoadingCropId(cropId);
+      try {
+        const details = await fetchStaticCropDetails(cropId);
+        if (details) {
+          setContent((prev) => ({
+            ...prev,
+            crops: prev.crops.map((c) =>
+              c.id === cropId
+                ? {
+                    ...c,
+                    detailsSplit: false,
+                    areaStats: details.areaStats ?? c.areaStats,
+                    stateStats: details.stateStats ?? c.stateStats,
+                    municipalityStats: details.municipalityStats,
+                  }
+                : c
+            ),
+          }));
+        } else {
+          // Mark as loaded even if file didn't exist so we don't loop
+          setContent((prev) => ({
+            ...prev,
+            crops: prev.crops.map((c) =>
+              c.id === cropId ? { ...c, detailsSplit: false } : c
+            ),
+          }));
+        }
+      } finally {
+        inFlightCropsRef.current.delete(cropId);
+        setLoadingCropId((cur) => (cur === cropId ? null : cur));
+      }
+    },
+    [content.crops]
+  );
 
   const persist = useCallback(async (next: SiteContent) => {
     setContent(next);
@@ -108,9 +155,11 @@ export const ContentProvider: React.FC<{ children: React.ReactNode }> = ({ child
       value={{
         content,
         loading,
+        loadingCropId,
         source,
         persistenceMode,
         statusMessage,
+        ensureCropDetailsLoaded,
         updateHomeLayout,
         updateDashboardLayout,
         updateCrops,
@@ -127,8 +176,6 @@ export const ContentProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
 export function useSiteContent(): ContentContextValue {
   const ctx = useContext(ContentContext);
-  if (!ctx) {
-    throw new Error('useSiteContent must be used inside ContentProvider');
-  }
+  if (!ctx) throw new Error('useSiteContent must be used inside ContentProvider');
   return ctx;
 }

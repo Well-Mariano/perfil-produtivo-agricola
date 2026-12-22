@@ -114,7 +114,21 @@ python etl_pam/extrair_pam_sidra.py --inicio 2014 --fim 2026
   2. Cadastre a foto, cor principal (que gera a paleta de 5 tons do mapa automaticamente), nome científico, mini texto do hover e ficha técnica.
   3. Se a cultura ainda não tiver série histórica anterior, desmarque **Habilitar aba Comparativo** e confira a explicação exibida aos usuários.
 
-### Passo 5 — Revisão visual e publicação no Data Nordeste
-* Revise o portal localmente (`npm run dev`) testando a Página Inicial, o Mapa Estadual e as 3 abas do Painel (`Visão Geral`, `Por estado` e `Comparativo`).
-* Se estiver em modo estático, clique em **Exportar `conteudo.json`**, substitua em `public/data/conteudo.json` e rode `npm run build` para gerar a pasta final `dist/` pronta para publicação.
-* Se estiver conectado ao PostgreSQL em produção, clicar em **Salvar** no Gerenciador ou no Editor Visual já publica diretamente no banco.
+### Passo 5 — Revisão visual e publicação no Data Nordeste (DATANE)
+* **Na máquina da SUDENE (modo edição com PostgreSQL):**
+  ```powershell
+  # Terminal 1 (API conectada ao PostgreSQL)
+  npm run server
+
+  # Terminal 2 (Portal com Editor Visual + Gerenciador)
+  npm run dev
+  ```
+  Faça todos os ajustes de texto, layout, ranking, fotos e culturas e clique em **Publish / Salvar**.
+* **Gerar a versão pública somente-leitura para o DATANE (sem botões nem rotas `/editor/*`):**
+  ```powershell
+  npm run build:publico
+  ```
+  * Esse comando exporta automaticamente os dados do PostgreSQL para `public/data/` no formato rápido (`site.json` + `culturas/<id>.json`), remove todos os botões e rotas de edição (`VITE_READONLY=true`) e gera a pasta **`dist/`**.
+* **Envio para a equipe de TI do DATANE:**
+  * **1ª publicação (ou após mudança de código):** envie a pasta **`dist/`** inteira.
+  * **Atualizações futuras só de dados, textos, fotos, cores ou ranking:** rode **`npm run db:export`** (ou `npm run build:publico`) e envie **somente a pasta `data/`** (`public/data/` ou `dist/data/`).
