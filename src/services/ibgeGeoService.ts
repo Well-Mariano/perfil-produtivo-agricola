@@ -3,12 +3,24 @@ import type { NortheastUf } from '../types/pam';
 
 const memoryCache = new Map<string, GeoJSON.FeatureCollection>();
 
+export type TerritorialBoundaryId = 'sudene' | 'semiarido' | 'caatinga';
+
+// Malhas locais super leves pré-geradas em public/geo/ (zero dependência da API do IBGE em produção)
+const LOCAL_BR_UF_URL = './geo/brasil_ufs.geojson';
+const LOCAL_NE_UF_URL = './geo/nordeste_ufs.geojson';
+const LOCAL_SUDENE_MUNI_URL = './geo/municipios_sudene.geojson';
+
+const LOCAL_BOUNDARY_URLS: Record<TerritorialBoundaryId, string> = {
+  sudene: './geo/limite_sudene.geojson',
+  semiarido: './geo/limite_semiarido.geojson',
+  caatinga: './geo/limite_caatinga.geojson',
+};
+
+// Fallbacks remotos IBGE (usados apenas se algum arquivo local em public/geo/ não existir)
 const IBGE_BR_UF_URL =
   'https://servicodados.ibge.gov.br/api/v3/malhas/paises/BR?formato=application/vnd.geo+json&qualidade=minima&intrarregiao=UF';
-
 const IBGE_NE_UF_URL =
   'https://servicodados.ibge.gov.br/api/v3/malhas/regioes/2?formato=application/vnd.geo+json&qualidade=minima&intrarregiao=UF';
-
 const IBGE_NE_MUNI_URL =
   'https://servicodados.ibge.gov.br/api/v3/malhas/regioes/2?formato=application/vnd.geo+json&qualidade=minima&intrarregiao=municipio';
 
@@ -31,64 +43,114 @@ function enrichStateFeatures(fc: GeoJSON.FeatureCollection): GeoJSON.FeatureColl
   };
 }
 
+async function fetchJsonSafe(url: string): Promise<GeoJSON.FeatureCollection | null> {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const json = (await res.json()) as GeoJSON.FeatureCollection;
+    if (json && json.type === 'FeatureCollection' && Array.isArray(json.features)) {
+      return json;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export async function fetchBrazilStatesGeoJson(): Promise<GeoJSON.FeatureCollection> {
   const key = 'br-uf';
   if (memoryCache.has(key)) return memoryCache.get(key)!;
 
-  try {
-    const res = await fetch(IBGE_BR_UF_URL);
-    if (!res.ok) throw new Error(`IBGE HTTP ${res.status}`);
-    const raw = (await res.json()) as GeoJSON.FeatureCollection;
-    const enriched = enrichStateFeatures(raw);
+  const local = await fetchJsonSafe(LOCAL_BR_UF_URL);
+  if (local && local.features.length > 0) {
+    const enriched = enrichStateFeatures(local);
     memoryCache.set(key, enriched);
     return enriched;
-  } catch {
-    memoryCache.set(key, FALLBACK_NE_GEOJSON);
-    return FALLBACK_NE_GEOJSON;
   }
+
+  const remote = await fetchJsonSafe(IBGE_BR_UF_URL);
+  if (remote && remote.features.length > 0) {
+    const enriched = enrichStateFeatures(remote);
+    memoryCache.set(key, enriched);
+    return enriched;
+  }
+
+  memoryCache.set(key, FALLBACK_NE_GEOJSON);
+  return FALLBACK_NE_GEOJSON;
 }
 
 export async function fetchNortheastStatesGeoJson(): Promise<GeoJSON.FeatureCollection> {
   const key = 'ne-uf';
   if (memoryCache.has(key)) return memoryCache.get(key)!;
 
-  try {
-    const res = await fetch(IBGE_NE_UF_URL);
-    if (!res.ok) throw new Error(`IBGE HTTP ${res.status}`);
-    const raw = (await res.json()) as GeoJSON.FeatureCollection;
-    const enriched = enrichStateFeatures(raw);
+  const local = await fetchJsonSafe(LOCAL_NE_UF_URL);
+  if (local && local.features.length > 0) {
+    const enriched = enrichStateFeatures(local);
     memoryCache.set(key, enriched);
     return enriched;
-  } catch {
-    const br = memoryCache.get('br-uf');
-    if (br) {
-      const filtered: GeoJSON.FeatureCollection = {
-        type: 'FeatureCollection',
-        features: br.features.filter((f) =>
-          NORTHEAST_UF_SET.has(String(f.properties?.uf) as NortheastUf)
-        ),
-      };
-      if (filtered.features.length > 0) {
-        memoryCache.set(key, filtered);
-        return filtered;
-      }
-    }
-    memoryCache.set(key, FALLBACK_NE_GEOJSON);
-    return FALLBACK_NE_GEOJSON;
   }
+
+  // Try deriving NE from local Brazil UFs before hitting remote API
+  const br = await fetchBrazilStatesGeoJson();
+  const filteredFromBr: GeoJSON.FeatureCollection = {
+    type: 'FeatureCollection',
+    features: br.features.filter((f) =>
+      NORTHEAST_UF_SET.has(String(f.properties?.uf) as NortheastUf)
+    ),
+  };
+  if (filteredFromBr.features.length >= 9) {
+    memoryCache.set(key, filteredFromBr);
+    return filteredFromBr;
+  }
+
+  const remote = await fetchJsonSafe(IBGE_NE_UF_URL);
+  if (remote && remote.features.length > 0) {
+    const enriched = enrichStateFeatures(remote);
+    memoryCache.set(key, enriched);
+    return enriched;
+  }
+
+  memoryCache.set(key, FALLBACK_NE_GEOJSON);
+  return FALLBACK_NE_GEOJSON;
 }
 
+/**
+ * Retorna todos os 2.074 municípios da Área de Atuação da SUDENE (Nordeste + MG + ES)
+ * a partir da malha local leve `public/geo/municipios_sudene.geojson`.
+ */
 export async function fetchNortheastMunicipalitiesGeoJson(): Promise<GeoJSON.FeatureCollection | null> {
-  const key = 'ne-muni';
+  const key = 'sudene-muni';
   if (memoryCache.has(key)) return memoryCache.get(key)!;
 
-  try {
-    const res = await fetch(IBGE_NE_MUNI_URL);
-    if (!res.ok) throw new Error(`IBGE HTTP ${res.status}`);
-    const raw = (await res.json()) as GeoJSON.FeatureCollection;
-    memoryCache.set(key, raw);
-    return raw;
-  } catch {
-    return null;
+  const local = await fetchJsonSafe(LOCAL_SUDENE_MUNI_URL);
+  if (local && local.features.length > 0) {
+    memoryCache.set(key, local);
+    return local;
   }
+
+  const remote = await fetchJsonSafe(IBGE_NE_MUNI_URL);
+  if (remote && remote.features.length > 0) {
+    memoryCache.set(key, remote);
+    return remote;
+  }
+
+  return null;
+}
+
+/**
+ * Retorna o contorno GeoJSON leve oficial (SUDENE, Semiárido ou Caatinga) em `public/geo/`.
+ */
+export async function fetchBoundaryGeoJson(
+  recorte: TerritorialBoundaryId
+): Promise<GeoJSON.FeatureCollection | null> {
+  const key = `boundary-${recorte}`;
+  if (memoryCache.has(key)) return memoryCache.get(key)!;
+
+  const local = await fetchJsonSafe(LOCAL_BOUNDARY_URLS[recorte]);
+  if (local && local.features.length > 0) {
+    memoryCache.set(key, local);
+    return local;
+  }
+
+  return null;
 }

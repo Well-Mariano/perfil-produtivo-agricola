@@ -343,6 +343,14 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [showCompareReasonBox, setShowCompareReasonBox] = useState(false);
 
+  // Keep selectedYear & comparison years valid if availableYears updates from PostgreSQL
+  useEffect(() => {
+    if (years.length === 0) return;
+    if (!years.includes(selectedYear)) setSelectedYear(latestYear);
+    if (!years.includes(compareYearA)) setCompareYearA(earliestYear);
+    if (!years.includes(compareYearB)) setCompareYearB(latestYear);
+  }, [years, latestYear, earliestYear, selectedYear, compareYearA, compareYearB]);
+
   // Sync default compare area when changed in editor
   useEffect(() => {
     setCompareArea(compareDefaultArea);
@@ -951,6 +959,7 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
               >
                 <CropProductionMap
                   mode={activeTab === 'visao-geral' ? 'municipal' : 'state'}
+                  activeArea={activeTab === 'visao-geral' ? area : 'nacional'}
                   municipalities={filteredMunicipalities}
                   stateRecords={stateRecordsYear}
                   selectedUf={selectedUf}
@@ -963,7 +972,7 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
                   classificationMethod={mapClassificationMethod}
                   showNavControls={activeTab === 'por-estado' ? byStateShowNav : showMapNavControls}
                   defaultZoom={activeTab === 'por-estado' ? byStateZoom : mapDefaultZoom}
-                  heightClass="h-[460px] md:h-auto md:flex-1 md:min-h-[600px] xl:min-h-0"
+                  heightClass="h-[460px] md:flex-1 md:min-h-[540px] xl:min-h-[380px]"
                 />
               </div>
               <p
@@ -1171,6 +1180,7 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
               >
                 <CropProductionMap
                   mode="compare"
+                  activeArea={compareArea}
                   municipalitiesA={compareMunisA}
                   municipalitiesB={compareMunisB}
                   yearLabel={`${compareYearA} × ${compareYearB}`}
@@ -1184,7 +1194,7 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
                   showNavControls={false}
                   defaultZoom={compareZoom}
                   defaultSwipeActive={compareDefaultSwipe}
-                  heightClass="h-[460px] lg:h-auto lg:flex-1 lg:min-h-0"
+                  heightClass="h-[460px] lg:flex-1 lg:min-h-[420px]"
                 />
               </div>
             </div>

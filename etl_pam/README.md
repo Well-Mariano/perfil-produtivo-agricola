@@ -11,7 +11,7 @@ Este módulo substitui o download manual de múltiplos CSVs/notebooks por **um �
 1. **Tabelas consultadas:** `1612` (Lavouras Temporárias) e `1613` (Lavouras Permanentes).
 2. **Café sem duplicidade:** mantém apenas `Café (em grão) Total` (`2723`) e ignora as subcategorias `Arábica` (`31619`) e `Canephora` (`31620`).
 3. **Unidades especiais do IBGE:** `Abacaxi` (`2688`) e `Coco-da-baía` (`2727`) saem explicitamente como **`Mil frutos`** e **`Frutos/ha`**; as demais culturas saem em **`Toneladas`** e **`kg/ha`**.
-4. **Rendimento agregado (sem somar):** para Brasil, Nordeste e Estados, aplica a fórmula oficial **`TRUNC((producao * 1000) / area_colhida_ha)`** (sem casas decimais).
+4. **Rendimento agregado (sem somar):** para Brasil, Nordeste, Estados e recortes territoriais, aplica a fórmula oficial do IBGE **`ROUND((producao * 1000) / area_colhida_ha, 0)`** (arredondado para inteiro sem casas decimais, batendo exatamente com o SIDRA).
 5. **Padrão Excel PT-BR:** todos os CSVs são exportados com `sep=";"`, `decimal=","` e `encoding="utf-8-sig"`.
 6. **Limpeza automática:** municípios sem produção (`-`, `..`, `...`, `X` ou `0`) são descartados.
 
@@ -78,9 +78,17 @@ python etl_pam/extrair_pam_sidra.py --inicio 2014 --fim 2026
 * Abra `ranking_nordeste_top10_<ano>.csv` e `resumo_estadual_nordeste_<inicio>_<fim>.csv` no Excel.
 * Verifique se alguma cultura nova entrou ou saiu do Top 10 (ex.: em 2025 entraram Graviola, Acerola, Inhame, Milho verde e Pimentão) e confira as unidades (`Toneladas` vs. `Mil frutos`).
 
-### Passo 2 — Validar os recortes territoriais (Sudene, Semiárido, Caatinga e Nordeste)
-* Confirme se houve alguma nova resolução (ex.: atualização do Semiárido ou Área da SUDENE).
-* Caso haja atualização de recorte, atualize a tabela `municipios` (ou envie o novo shapefile/lista de códigos IBGE pelo Gerenciador): as views do PostgreSQL (`vw_pam_recortes`) recalculam automaticamente toda a série histórica para todos os anos.
+### Passo 2 — Validar ou atualizar os recortes territoriais (Sudene, Semiárido, Caatinga e Nordeste)
+* Os shapefiles oficiais (`.zip`) e a planilha `lista_municipios_area_de_interesse.xlsx` ficam em **`etl_pam/recortes/`**.
+* Sempre que sair uma nova delimitação (ex.: novo Semiárido ou Área da SUDENE), substitua o arquivo em `etl_pam/recortes/` e rode:
+  ```powershell
+  # 1. Converte os shapefiles .zip para GeoJSONs leves em public/geo/ e regenera recortes_municipios.csv (offline)
+  python etl_pam/preparar_malhas_e_recortes.py --apenas-limites
+
+  # 2. Atualiza somente a tabela municipios + views no PostgreSQL em < 1s (sem reimportar a PAM!)
+  npm run db:recortes
+  ```
+  As views do PostgreSQL (`vw_pam_recortes`) recalculam automaticamente toda a série histórica para todos os anos.
 
 ### Passo 3 — Carregar os dados validados no PostgreSQL (ou gerar pacote estático)
 * **Se o portal usa PostgreSQL (modo dinâmico):**

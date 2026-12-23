@@ -21,6 +21,7 @@ Exemplos de uso:
 from __future__ import annotations
 
 import argparse
+import math
 import re
 import sys
 import time
@@ -151,11 +152,11 @@ def calc_truncated_yield(quantidade_produzida: float, area_colhida_ha: float) ->
     Regra oficial IBGE/SUDENE para territórios agregados:
       1) multiplica toneladas (ou mil frutos) por 1000
       2) divide pela área colhida (ha)
-      3) trunca sem casas decimais
+      3) arredonda para inteiro sem casas decimais (padrão IBGE/SIDRA)
     """
     if area_colhida_ha <= 0 or quantidade_produzida <= 0:
         return 0
-    return int((quantidade_produzida * 1000.0) / area_colhida_ha)
+    return int(math.floor(((quantidade_produzida * 1000.0) / area_colhida_ha) + 0.5))
 
 
 def fetch_table_metadata(session: requests.Session, table_id: int) -> Tuple[List[int], List[Dict[str, str]]]:
@@ -285,7 +286,7 @@ def fetch_chunk(
         elif var_code == "214":
             rec["quantidade_produzida"] = val
         elif var_code == "112":
-            rec["rendimento_medio"] = int(val)
+            rec["rendimento_medio"] = int(math.floor(val + 0.5))
         elif var_code == "215":
             rec["valor_producao_mil_reais"] = val
 

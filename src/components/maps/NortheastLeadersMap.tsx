@@ -4,8 +4,8 @@ import MapView from '@arcgis/core/views/MapView';
 import GeoJSONLayer from '@arcgis/core/layers/GeoJSONLayer';
 import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer';
 import GroupLayer from '@arcgis/core/layers/GroupLayer';
-import MediaLayer from '@arcgis/core/layers/MediaLayer';
-import ImageElement from '@arcgis/core/layers/support/ImageElement';
+import MediaLayer from '@arcgis/core/layers/support/ImageElement';
+import ArcGISMediaLayer from '@arcgis/core/layers/MediaLayer';
 import ExtentAndRotationGeoreference from '@arcgis/core/layers/support/ExtentAndRotationGeoreference';
 import Graphic from '@arcgis/core/Graphic';
 import Point from '@arcgis/core/geometry/Point';
@@ -16,6 +16,7 @@ import SimpleFillSymbol from '@arcgis/core/symbols/SimpleFillSymbol';
 import PictureMarkerSymbol from '@arcgis/core/symbols/PictureMarkerSymbol';
 import SimpleMarkerSymbol from '@arcgis/core/symbols/SimpleMarkerSymbol';
 import TextSymbol from '@arcgis/core/symbols/TextSymbol';
+import { Home as HomeIcon } from 'lucide-react';
 import { fetchNortheastStatesGeoJson } from '../../services/ibgeGeoService';
 import { NORTHEAST_STATES } from '../../data/fallbackStatesGeoJson';
 import type { CropItem, MapImageStyle, NortheastUf } from '../../types/pam';
@@ -73,15 +74,27 @@ export const NortheastLeadersMap: React.FC<NortheastLeadersMapProps> = ({
   const statePolygonsRef = useRef<Record<string, Polygon>>({});
   const fullExtentRef = useRef<Extent | null>(null);
   const blobUrlRef = useRef<string | null>(null);
+  const isReadyRef = useRef(false);
+
+  // Always keep latest props accessible inside async view.when() callbacks
+  const leadersRef = useRef(leadersByState);
+  leadersRef.current = leadersByState;
+  const selectedRef = useRef(selectedState);
+  selectedRef.current = selectedState;
+  const imageStyleRef = useRef(imageStyle);
+  imageStyleRef.current = imageStyle;
   const onSelectRef = useRef(onSelectState);
   onSelectRef.current = onSelectState;
 
-  const buildBorderAndFillRenderer = () => {
+  const buildBorderAndFillRenderer = (
+    curSelected: NortheastUf | 'ALL',
+    curImageStyle: MapImageStyle
+  ) => {
     const uniqueValueInfos = NORTHEAST_STATES.map((st) => {
-      const isSelected = selectedState === st.uf;
-      const isDimmed = selectedState !== 'ALL' && !isSelected;
+      const isSelected = curSelected === st.uf;
+      const isDimmed = curSelected !== 'ALL' && !isSelected;
 
-      if (imageStyle === 'fill') {
+      if (curImageStyle === 'fill') {
         return {
           value: st.uf,
           symbol: new SimpleFillSymbol({
@@ -109,20 +122,22 @@ export const NortheastLeadersMap: React.FC<NortheastLeadersMapProps> = ({
     return new UniqueValueRenderer({
       field: 'uf',
       defaultSymbol: new SimpleFillSymbol({
-        color: imageStyle === 'fill' ? [255, 255, 255, 0.01] : '#E2E8F0',
+        color: curImageStyle === 'fill' ? [255, 255, 255, 0.01] : '#E2E8F0',
         outline: { color: '#FFFFFF', width: 1.2 },
       }),
       uniqueValueInfos,
     });
   };
 
-  // Single non-repeating crop photo clipped strictly to each state's IBGE polygon
-  const syncClippedPhotoLayers = () => {
+  const syncClippedPhotoLayers = (
+    curLeaders: Record<NortheastUf, StateLeaderInfo | undefined>,
+    curImageStyle: MapImageStyle
+  ) => {
     const rootGroup = photoGroupsRef.current;
     if (!rootGroup) return;
     rootGroup.removeAll();
 
-    if (imageStyle !== 'fill') {
+    if (curImageStyle !== 'fill') {
       rootGroup.visible = false;
       return;
     }
@@ -131,7 +146,7 @@ export const NortheastLeadersMap: React.FC<NortheastLeadersMapProps> = ({
 
     NORTHEAST_STATES.forEach((st) => {
       const polygon = statePolygonsRef.current[st.uf];
-      const leader = leadersByState[st.uf];
+      const leader = curLeaders[st.uf];
       if (!polygon || !leader?.crop.imageUrl || !polygon.extent) return;
 
       const maskLayer = new GraphicsLayer({
@@ -146,13 +161,12 @@ export const NortheastLeadersMap: React.FC<NortheastLeadersMapProps> = ({
         ],
       });
 
-      // Expand extent slightly to guarantee cover with zero edge gaps
       const paddedExtent = polygon.extent.clone().expand(1.04);
 
-      const mediaLayer = new MediaLayer({
+      const mediaLayer = new ArcGISMediaLayer({
         blendMode: 'source-atop',
         source: [
-          new ImageElement({
+          new MediaLayer({
             image: leader.crop.imageUrl,
             georeference: new ExtentAndRotationGeoreference({
               extent: paddedExtent,
@@ -170,19 +184,22 @@ export const NortheastLeadersMap: React.FC<NortheastLeadersMapProps> = ({
     });
   };
 
-  // Badges (for 'badge' mode) + crisp UF labels
-  const syncBadgesAndLabels = () => {
+  const syncBadgesAndLabels = (
+    curLeaders: Record<NortheastUf, StateLeaderInfo | undefined>,
+    curSelected: NortheastUf | 'ALL',
+    curImageStyle: MapImageStyle
+  ) => {
     const layer = badgesLayerRef.current;
     if (!layer) return;
     layer.removeAll();
 
     NORTHEAST_STATES.forEach((st) => {
-      const leader = leadersByState[st.uf];
+      const leader = curLeaders[st.uf];
       const point = new Point({ longitude: st.center[0], latitude: st.center[1] });
-      const isSelected = selectedState === st.uf;
-      const isDimmed = selectedState !== 'ALL' && !isSelected;
+      const isSelected = curSelected === st.uf;
+      const isDimmed = curSelected !== 'ALL' && !isSelected;
 
-      if (imageStyle === 'badge' && leader?.crop.imageUrl) {
+      if (curImageStyle === 'badge' && leader?.crop.imageUrl) {
         layer.add(
           new Graphic({
             geometry: point,
@@ -221,7 +238,7 @@ export const NortheastLeadersMap: React.FC<NortheastLeadersMapProps> = ({
             color: isDimmed ? '#475569' : '#0F172A',
             haloColor: '#FFFFFF',
             haloSize: 2.2,
-            yoffset: imageStyle === 'badge' ? -21 : 0,
+            yoffset: curImageStyle === 'badge' ? -21 : 0,
             font: {
               family: 'Inter',
               size: isSelected ? 12.5 : 10.5,
@@ -233,9 +250,23 @@ export const NortheastLeadersMap: React.FC<NortheastLeadersMapProps> = ({
     });
   };
 
-  // Initialize MapView once
+  const handleResetHome = () => {
+    onSelectRef.current('ALL');
+    const view = viewRef.current;
+    if (!view || view.destroyed) return;
+    if (fullExtentRef.current) {
+      view.goTo(fullExtentRef.current.clone().expand(1.12), { duration: 400 }).catch(() => {});
+    } else {
+      view.goTo({ center: [-41.2, -9.6], zoom: 4.5 }, { duration: 400 }).catch(() => {});
+    }
+  };
+
+  // Initialize MapView reliably (waits for view.when() before adding layers so back-navigation never blanks!)
   useEffect(() => {
     let cancelled = false;
+    isReadyRef.current = false;
+    statePolygonsRef.current = {};
+    fullExtentRef.current = null;
     if (!containerRef.current) return;
 
     const photoGroups = new GroupLayer({ title: 'Fotos por Estado' });
@@ -257,7 +288,7 @@ export const NortheastLeadersMap: React.FC<NortheastLeadersMapProps> = ({
         color: '#D8F0FF',
       },
       constraints: {
-        minZoom: 4,
+        minZoom: 3.8,
         maxZoom: 8,
         rotationEnabled: false,
       },
@@ -290,52 +321,70 @@ export const NortheastLeadersMap: React.FC<NortheastLeadersMapProps> = ({
       }
     });
 
-    fetchNortheastStatesGeoJson().then((geojson) => {
-      if (cancelled) return;
+    const bootstrap = async () => {
+      try {
+        const [geojson] = await Promise.all([
+          fetchNortheastStatesGeoJson(),
+          view.when(),
+        ]);
+        if (cancelled || view.destroyed) return;
 
-      // Cache exact polygons & full Northeast extent
-      const polyMap: Record<string, Polygon> = {};
-      let combinedExtent: Extent | null = null;
-      geojson.features.forEach((f) => {
-        const uf = String(f.properties?.uf ?? '');
-        const poly = geoJsonGeometryToArcGISPolygon(f.geometry);
-        if (uf && poly) {
-          polyMap[uf] = poly;
-          if (poly.extent) {
-            combinedExtent = combinedExtent ? combinedExtent.union(poly.extent) : poly.extent.clone();
+        const polyMap: Record<string, Polygon> = {};
+        let combinedExtent: Extent | null = null;
+        for (const f of geojson.features) {
+          const uf = String(f.properties?.uf ?? '');
+          const poly = geoJsonGeometryToArcGISPolygon(f.geometry);
+          if (uf && poly) {
+            polyMap[uf] = poly;
+            if (poly.extent) {
+              combinedExtent = combinedExtent
+                ? combinedExtent.union(poly.extent)
+                : poly.extent.clone();
+            }
           }
         }
-      });
-      statePolygonsRef.current = polyMap;
-      fullExtentRef.current = combinedExtent;
+        statePolygonsRef.current = polyMap;
+        fullExtentRef.current = combinedExtent;
 
-      const blob = new Blob([JSON.stringify(geojson)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      blobUrlRef.current = url;
+        const blob = new Blob([JSON.stringify(geojson)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        blobUrlRef.current = url;
 
-      const geoLayer = new GeoJSONLayer({
-        url,
-        title: 'Estados do Nordeste',
-        outFields: ['*'],
-        renderer: buildBorderAndFillRenderer(),
-      });
+        const geoLayer = new GeoJSONLayer({
+          url,
+          title: 'Estados do Nordeste',
+          outFields: ['*'],
+          renderer: buildBorderAndFillRenderer(selectedRef.current, imageStyleRef.current),
+        });
 
-      geoLayerRef.current = geoLayer;
-      // Add between photoGroups (0) and badgesLayer (top)
-      map.add(geoLayer, 1);
+        geoLayerRef.current = geoLayer;
+        map.add(geoLayer, 1);
 
-      syncClippedPhotoLayers();
-      syncBadgesAndLabels();
+        isReadyRef.current = true;
+        syncClippedPhotoLayers(leadersRef.current, imageStyleRef.current);
+        syncBadgesAndLabels(leadersRef.current, selectedRef.current, imageStyleRef.current);
 
-      view.when(() => {
-        if (fullExtentRef.current && !cancelled) {
-          view.goTo(fullExtentRef.current.clone().expand(1.12), { animate: false }).catch(() => {});
+        await geoLayer.when().catch(() => {});
+        if (cancelled || view.destroyed) return;
+
+        if (selectedRef.current !== 'ALL') {
+          const poly = polyMap[selectedRef.current];
+          if (poly?.extent) {
+            view.goTo(poly.extent.clone().expand(1.45), { animate: false }).catch(() => {});
+          }
+        } else if (combinedExtent) {
+          view.goTo(combinedExtent.clone().expand(1.12), { animate: false }).catch(() => {});
         }
-      });
-    });
+      } catch {
+        // ignore aborted initialization during fast unmount
+      }
+    };
+
+    bootstrap();
 
     return () => {
       cancelled = true;
+      isReadyRef.current = false;
       clickHandle.remove();
       moveHandle.remove();
       view.destroy();
@@ -344,6 +393,8 @@ export const NortheastLeadersMap: React.FC<NortheastLeadersMapProps> = ({
       geoLayerRef.current = null;
       photoGroupsRef.current = null;
       badgesLayerRef.current = null;
+      statePolygonsRef.current = {};
+      fullExtentRef.current = null;
       if (blobUrlRef.current) {
         URL.revokeObjectURL(blobUrlRef.current);
         blobUrlRef.current = null;
@@ -354,22 +405,23 @@ export const NortheastLeadersMap: React.FC<NortheastLeadersMapProps> = ({
 
   // Re-sync layers and smooth zoom when selection, category leaders, or imageStyle changes
   useEffect(() => {
-    if (geoLayerRef.current) {
-      geoLayerRef.current.renderer = buildBorderAndFillRenderer();
-    }
-    syncClippedPhotoLayers();
-    syncBadgesAndLabels();
+    if (!isReadyRef.current) return;
 
-    if (viewRef.current) {
+    if (geoLayerRef.current) {
+      geoLayerRef.current.renderer = buildBorderAndFillRenderer(selectedState, imageStyle);
+    }
+    syncClippedPhotoLayers(leadersByState, imageStyle);
+    syncBadgesAndLabels(leadersByState, selectedState, imageStyle);
+
+    const view = viewRef.current;
+    if (view && !view.destroyed) {
       if (selectedState !== 'ALL') {
         const poly = statePolygonsRef.current[selectedState];
         if (poly?.extent) {
-          viewRef.current.goTo(poly.extent.clone().expand(1.45), { duration: 450 }).catch(() => {});
+          view.goTo(poly.extent.clone().expand(1.45), { duration: 450 }).catch(() => {});
         }
       } else if (fullExtentRef.current) {
-        viewRef.current
-          .goTo(fullExtentRef.current.clone().expand(1.12), { duration: 450 })
-          .catch(() => {});
+        view.goTo(fullExtentRef.current.clone().expand(1.12), { duration: 450 }).catch(() => {});
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -377,9 +429,21 @@ export const NortheastLeadersMap: React.FC<NortheastLeadersMapProps> = ({
 
   return (
     <div className="relative w-full h-full min-h-[520px] rounded-xl overflow-hidden border border-slate-200 bg-[#D8F0FF] shadow-sm">
-      <div ref={containerRef} className="w-full h-full min-h-[520px]" />
-      <div className="absolute bottom-2.5 left-2.5 bg-white/90 backdrop-blur-sm text-[11px] text-slate-600 px-2.5 py-1 rounded-md shadow-sm border border-slate-200/80 pointer-events-none">
-        Clique em um estado para ver os detalhes • Malha IBGE via ArcGIS SDK
+      <div ref={containerRef} className="absolute inset-0 w-full h-full" />
+
+      {/* Home Button ("Casinha") — returns to full Northeast extent & clears state selection */}
+      <button
+        type="button"
+        onClick={handleResetHome}
+        title="Voltar à posição inicial do mapa"
+        aria-label="Voltar à posição inicial do mapa"
+        className="absolute top-[88px] left-[15px] z-20 w-8 h-8 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300/80 rounded-[6px] shadow-[0_1px_4px_rgba(0,0,0,0.16)] flex items-center justify-center transition-colors"
+      >
+        <HomeIcon className="w-4 h-4" />
+      </button>
+
+      <div className="absolute bottom-2.5 left-2.5 z-10 bg-white/90 backdrop-blur-sm text-[11px] text-slate-600 px-2.5 py-1 rounded-md shadow-sm border border-slate-200/80 pointer-events-none">
+        Clique em um estado para ver os detalhes • Malha IBGE local
       </div>
     </div>
   );

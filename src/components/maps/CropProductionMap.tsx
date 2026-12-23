@@ -6,18 +6,21 @@ import GeoJSONLayer from '@arcgis/core/layers/GeoJSONLayer';
 import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer';
 import Graphic from '@arcgis/core/Graphic';
 import Point from '@arcgis/core/geometry/Point';
+import ClassBreaksRenderer from '@arcgis/core/renderers/ClassBreaksRenderer';
+import SimpleRenderer from '@arcgis/core/renderers/SimpleRenderer';
 import UniqueValueRenderer from '@arcgis/core/renderers/UniqueValueRenderer';
 import SimpleFillSymbol from '@arcgis/core/symbols/SimpleFillSymbol';
 import SimpleMarkerSymbol from '@arcgis/core/symbols/SimpleMarkerSymbol';
 import TextSymbol from '@arcgis/core/symbols/TextSymbol';
 import ScaleBar from '@arcgis/core/widgets/ScaleBar';
-import Home from '@arcgis/core/widgets/Home';
 import Compass from '@arcgis/core/widgets/Compass';
 import Swipe from '@arcgis/core/widgets/Swipe';
-import { Info, Search, SlidersHorizontal, X } from 'lucide-react';
+import { Home as HomeIcon, Info, Search, SlidersHorizontal, X } from 'lucide-react';
 import {
+  fetchBoundaryGeoJson,
   fetchBrazilStatesGeoJson,
   fetchNortheastMunicipalitiesGeoJson,
+  type TerritorialBoundaryId,
 } from '../../services/ibgeGeoService';
 import { NORTHEAST_STATES } from '../../data/fallbackStatesGeoJson';
 import type { MunicipalityProductionRecord, StateProductionRecord } from '../../types/pam';
@@ -30,6 +33,7 @@ import {
 } from '../../utils/classification';
 
 export type DashboardMapMode = 'municipal' | 'state' | 'compare';
+export type MapActiveArea = 'nordeste' | 'sudene' | 'semiarido' | 'caatinga' | 'nacional';
 export type MapColorPaletteId = 'auto-cultura' | 'terracota' | 'verde' | 'oliva' | 'azul' | 'vinho';
 
 export const MAP_COLOR_PALETTES: Record<
@@ -63,8 +67,24 @@ export const MAP_COLOR_PALETTES: Record<
   },
 };
 
+// Cores oficiais dos contornos dos recortes territoriais (SUDENE = verde, Semiárido = roxo, Caatinga = laranja)
+const BOUNDARY_STYLES: Record<
+  TerritorialBoundaryId,
+  { color: string; label: string; width: number }
+> = {
+  sudene: { color: '#16A34A', label: 'Limite SUDENE', width: 2.2 },
+  semiarido: { color: '#7C3AED', label: 'Limite Semiárido', width: 2.3 },
+  caatinga: { color: '#EA580C', label: 'Limite Caatinga', width: 2.3 },
+};
+
+const EXTRA_SUDENE_LABELS: Array<{ uf: string; center: [number, number] }> = [
+  { uf: 'MG', center: [-43.6, -16.8] },
+  { uf: 'ES', center: [-40.4, -19.1] },
+];
+
 interface CropProductionMapProps {
   mode: DashboardMapMode;
+  activeArea?: MapActiveArea;
   municipalities?: MunicipalityProductionRecord[];
   municipalitiesA?: MunicipalityProductionRecord[];
   municipalitiesB?: MunicipalityProductionRecord[];
@@ -91,6 +111,62 @@ function getColorForValue(val: number, breaks: number[], steps: string[]): strin
   return steps[Math.min(steps.length - 1, idx)];
 }
 
+function computeFeatureCenter(geometry: GeoJSON.Geometry): [number, number] | null {
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+
+  const walk = (coords: unknown): void => {
+    if (!Array.isArray(coords) || coords.length === 0) return;
+    if (typeof coords[0] === 'number' && typeof coords[1] === 'number') {
+      const x = coords[0];
+      const y = coords[1];
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+      return;
+    }
+    for (const item of coords) walk(item);
+  };
+
+  if ('coordinates' in geometry) {
+    walk(geometry.coordinates);
+  }
+  if (!Number.isFinite(minX)) return null;
+  return [(minX + maxX) / 2, (minY + maxY) / 2];
+}
+
+function buildClassBreaksRenderer(
+  breaks: number[],
+  steps: string[],
+  borderColor: string
+): ClassBreaksRenderer {
+  const safeMax = Math.max(1, breaks[breaks.length - 1] ?? 1);
+  const classBreakInfos = steps.map((color, idx) => {
+    const rawMin = idx === 0 ? 0 : breaks[idx] ?? 0;
+    const rawMax = idx === steps.length - 1 ? Math.max(safeMax, rawMin) + 1 : breaks[idx + 1] ?? safeMax;
+    return {
+      minValue: idx === 0 ? 0 : rawMin + 0.0001,
+      maxValue: Math.max(rawMax, idx === 0 ? 0 : rawMin + 0.0001),
+      symbol: new SimpleFillSymbol({
+        color,
+        outline: { color: borderColor, width: 0.45 },
+      }),
+    };
+  });
+
+  return new ClassBreaksRenderer({
+    field: 'productionTons',
+    defaultSymbol: new SimpleFillSymbol({
+      color: steps[0],
+      outline: { color: borderColor, width: 0.4 },
+    }),
+    classBreakInfos,
+  });
+}
+
 function buildMunicipalGeoJsonLayer(
   muniGeoJson: GeoJSON.FeatureCollection,
   records: MunicipalityProductionRecord[],
@@ -100,19 +176,25 @@ function buildMunicipalGeoJsonLayer(
   yieldUnitLabel: string,
   steps: string[],
   borderColor: string,
-  blobUrls: string[]
+  blobUrls: string[],
+  centroidMap?: Map<string, [number, number]>
 ): GeoJSONLayer | null {
   const byCode = new Map(records.map((m) => [m.ibgeCode, m]));
   const matchingFeatures: GeoJSON.Feature[] = [];
 
   muniGeoJson.features.forEach((f) => {
-    const code = String(f.properties?.codarea ?? '');
+    const code = String(f.properties?.codarea ?? '').padStart(7, '0');
     const rec = byCode.get(code);
     if (!rec) return;
+
+    if (centroidMap && !centroidMap.has(code)) {
+      const ctr = computeFeatureCenter(f.geometry);
+      if (ctr) centroidMap.set(code, ctr);
+    }
+
     matchingFeatures.push({
       ...f,
       properties: {
-        ...f.properties,
         codarea: code,
         muniName: rec.name,
         uf: rec.uf,
@@ -133,26 +215,11 @@ function buildMunicipalGeoJsonLayer(
   const url = URL.createObjectURL(blob);
   blobUrls.push(url);
 
-  const renderer = new UniqueValueRenderer({
-    field: 'codarea',
-    defaultSymbol: new SimpleFillSymbol({
-      color: steps[0],
-      outline: { color: [255, 255, 255, 0.35], width: 0.4 },
-    }),
-    uniqueValueInfos: records.map((rec) => ({
-      value: rec.ibgeCode,
-      symbol: new SimpleFillSymbol({
-        color: getColorForValue(rec.productionTons, breaks, steps),
-        outline: { color: borderColor, width: 0.6 },
-      }),
-    })),
-  });
-
   return new GeoJSONLayer({
     url,
     title: `Produção Municipal ${yearTitle}`,
     outFields: ['*'],
-    renderer,
+    renderer: buildClassBreaksRenderer(breaks, steps, borderColor),
     popupTemplate: {
       title: `{muniName} - {uf} (${yearTitle})`,
       content: (feature: { graphic: Graphic }) => {
@@ -163,8 +230,69 @@ function buildMunicipalGeoJsonLayer(
   });
 }
 
+function buildBoundaryOutlineLayer(
+  fc: GeoJSON.FeatureCollection,
+  id: TerritorialBoundaryId,
+  blobUrls: string[],
+  overrideWidth?: number
+): GeoJSONLayer {
+  const style = BOUNDARY_STYLES[id];
+  const blob = new Blob([JSON.stringify(fc)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  blobUrls.push(url);
+
+  return new GeoJSONLayer({
+    url,
+    title: style.label,
+    popupEnabled: false,
+    renderer: new SimpleRenderer({
+      symbol: new SimpleFillSymbol({
+        color: [0, 0, 0, 0],
+        outline: {
+          color: style.color,
+          width: overrideWidth ?? style.width,
+        },
+      }),
+    }),
+  });
+}
+
+function getActiveBoundaryIds(mode: DashboardMapMode, activeArea: MapActiveArea): TerritorialBoundaryId[] {
+  if (mode === 'state') return [];
+  if (activeArea === 'sudene') return ['sudene'];
+  // Nos recortes da Caatinga e do Semiárido, exibe também o contorno verde da SUDENE por baixo
+  if (activeArea === 'semiarido') return ['sudene', 'semiarido'];
+  if (activeArea === 'caatinga') return ['sudene', 'caatinga'];
+  return [];
+}
+
+function getTargetCamera(
+  mode: DashboardMapMode,
+  activeArea: MapActiveArea,
+  effectiveZoom: number
+): { center: [number, number]; zoom: number } {
+  if (mode === 'state') {
+    return { center: [-52.0, -14.8], zoom: effectiveZoom };
+  }
+  if (mode === 'compare' && activeArea === 'nacional') {
+    return { center: [-52.5, -14.2], zoom: effectiveZoom };
+  }
+  if (activeArea === 'sudene') {
+    return { center: [-42.2, -11.4], zoom: Math.max(3.6, effectiveZoom + 0.15) };
+  }
+  if (activeArea === 'semiarido') {
+    return { center: [-41.2, -11.2], zoom: Math.max(3.8, effectiveZoom + 0.35) };
+  }
+  if (activeArea === 'caatinga') {
+    return { center: [-40.4, -9.8], zoom: Math.max(4.0, effectiveZoom + 0.55) };
+  }
+  // nordeste default
+  return { center: [-42.0, -9.8], zoom: Math.max(3.8, effectiveZoom + 0.35) };
+}
+
 export const CropProductionMap: React.FC<CropProductionMapProps> = ({
   mode,
+  activeArea = 'nordeste',
   municipalities = [],
   municipalitiesA = [],
   municipalitiesB = [],
@@ -182,7 +310,7 @@ export const CropProductionMap: React.FC<CropProductionMapProps> = ({
   showNavControls = true,
   defaultZoom = 4.35,
   defaultSwipeActive = true,
-  heightClass = 'h-[520px] xl:h-[calc(100vh-235px)] min-h-[430px]',
+  heightClass = 'h-[460px] md:flex-1 md:min-h-[480px] xl:min-h-[380px]',
 }) => {
   const autoPalette = useMemo(() => generateCropPalette(accentColor), [accentColor]);
   const paletteSteps =
@@ -197,12 +325,16 @@ export const CropProductionMap: React.FC<CropProductionMapProps> = ({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const viewRef = useRef<MapView | null>(null);
   const mapRef = useRef<ArcGISMap | null>(null);
-  const navWidgetsRef = useRef<{ home: Home; compass: Compass; scaleBar: ScaleBar } | null>(null);
+  const navWidgetsRef = useRef<{ compass: Compass; scaleBar: ScaleBar } | null>(null);
   const dynamicLayersRef = useRef<__esri.Layer[]>([]);
   const labelsLayerRef = useRef<GraphicsLayer | null>(null);
   const swipeWidgetRef = useRef<Swipe | null>(null);
-  const swipeLayersRef = useRef<{ a: GeoJSONLayer | null; b: GeoJSONLayer | null }>({ a: null, b: null });
   const blobUrlsRef = useRef<string[]>([]);
+  const muniCentroidsRef = useRef<Map<string, [number, number]>>(new Map());
+  const homeCameraRef = useRef<{ center: [number, number]; zoom: number }>({
+    center: [-42.0, -9.8],
+    zoom: 4.5,
+  });
   const onSelectUfRef = useRef(onSelectUf);
   onSelectUfRef.current = onSelectUf;
 
@@ -213,6 +345,11 @@ export const CropProductionMap: React.FC<CropProductionMapProps> = ({
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [showSwipeTip, setShowSwipeTip] = useState(false);
+
+  const activeBoundaryIds = useMemo(
+    () => getActiveBoundaryIds(mode, activeArea),
+    [mode, activeArea]
+  );
 
   const classBreaks = useMemo(() => {
     let vals: number[];
@@ -240,14 +377,17 @@ export const CropProductionMap: React.FC<CropProductionMapProps> = ({
       return list
         .filter((m) => `${m.name} ${m.uf}`.toLowerCase().includes(q))
         .slice(0, 6)
-        .map((m) => ({
-          id: m.ibgeCode,
-          label: `${m.name} - ${m.uf}`,
-          sub: `${formatNumber(m.productionTons)} t`,
-          lng: m.lng,
-          lat: m.lat,
-          uf: m.uf,
-        }));
+        .map((m) => {
+          const polyCenter = muniCentroidsRef.current.get(m.ibgeCode);
+          return {
+            id: m.ibgeCode,
+            label: `${m.name} - ${m.uf}`,
+            sub: `${formatNumber(m.productionTons)} ${unitLabel === 'mil frutos' ? 'mil fr.' : 't'}`,
+            lng: polyCenter ? polyCenter[0] : m.lng,
+            lat: polyCenter ? polyCenter[1] : m.lat,
+            uf: m.uf,
+          };
+        });
     }
     return stateRecords
       .filter((s) => `${s.ufName} ${s.uf}`.toLowerCase().includes(q))
@@ -257,13 +397,19 @@ export const CropProductionMap: React.FC<CropProductionMapProps> = ({
         return {
           id: s.uf,
           label: `${s.ufName} (${s.uf})`,
-          sub: `${formatNumber(s.productionTons)} t`,
+          sub: `${formatNumber(s.productionTons)} ${unitLabel === 'mil frutos' ? 'mil fr.' : 't'}`,
           lng: ne?.center[0] ?? -47.9,
           lat: ne?.center[1] ?? -14.2,
           uf: s.uf,
         };
       });
-  }, [searchQuery, mode, municipalities, municipalitiesB, stateRecords]);
+  }, [searchQuery, mode, municipalities, municipalitiesB, stateRecords, unitLabel]);
+
+  const handleResetHome = () => {
+    const view = viewRef.current;
+    if (!view || view.destroyed) return;
+    view.goTo(homeCameraRef.current, { duration: 400 }).catch(() => {});
+  };
 
   // Initialize MapView with Esri World Light Gray Canvas (zero watermark, zero API key)
   useEffect(() => {
@@ -272,7 +418,7 @@ export const CropProductionMap: React.FC<CropProductionMapProps> = ({
     const baseLayer = new WebTileLayer({
       urlTemplate:
         'https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{level}/{row}/{col}',
-      copyright: 'Esri, TomTom, Garmin, FAO, NOAA, USGS • Malhas IBGE',
+      copyright: 'Esri, TomTom, Garmin, FAO, NOAA, USGS • Malhas IBGE/SUDENE',
     });
 
     const refLayer = new WebTileLayer({
@@ -292,8 +438,8 @@ export const CropProductionMap: React.FC<CropProductionMapProps> = ({
     const view = new MapView({
       container: containerRef.current,
       map,
-      center: [-50.5, -12.6],
-      zoom: 4,
+      center: [-42.0, -9.8],
+      zoom: 4.5,
       constraints: {
         minZoom: 2.5,
         maxZoom: 11,
@@ -305,13 +451,11 @@ export const CropProductionMap: React.FC<CropProductionMapProps> = ({
     });
     viewRef.current = view;
 
-    const homeWidget = new Home({ view });
     const compassWidget = new Compass({ view });
     const scaleBar = new ScaleBar({ view, unit: 'metric' });
-    navWidgetsRef.current = { home: homeWidget, compass: compassWidget, scaleBar };
+    navWidgetsRef.current = { compass: compassWidget, scaleBar };
 
     if (mode !== 'compare') {
-      view.ui.add(homeWidget, 'top-left');
       view.ui.add(compassWidget, 'top-left');
       view.ui.add(scaleBar, 'bottom-left');
     } else {
@@ -348,7 +492,7 @@ export const CropProductionMap: React.FC<CropProductionMapProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Sync layers (IBGE municipal polygons + Brazil state borders + optional Swipe)
+  // Sync layers (Local GeoJSON polygons + Brazil state borders + colored territorial boundaries + optional Swipe)
   useEffect(() => {
     let cancelled = false;
     const map = mapRef.current;
@@ -357,57 +501,63 @@ export const CropProductionMap: React.FC<CropProductionMapProps> = ({
     if (!map || !view || !labelsLayer) return;
 
     const rebuild = async () => {
+      try {
+        await view.when();
+      } catch {
+        return;
+      }
+      if (cancelled || view.destroyed) return;
+
       // Toggle map navigation chrome cleanly depending on mode & editor config
       if (navWidgetsRef.current) {
-        const { home, compass, scaleBar } = navWidgetsRef.current;
+        const { compass, scaleBar } = navWidgetsRef.current;
         if (mode === 'compare' || !showNavControls) {
           view.ui.components = [];
-          view.ui.remove(home);
           view.ui.remove(compass);
           view.ui.remove(scaleBar);
         } else {
           view.ui.components = ['zoom'];
-          if (!view.ui.find(home.id)) view.ui.add(home, 'top-left');
           if (!view.ui.find(compass.id)) view.ui.add(compass, 'top-left');
           if (!view.ui.find(scaleBar.id)) view.ui.add(scaleBar, 'bottom-left');
         }
       }
 
-      // Clean previous Swipe widget
+      // Fetch all needed local GeoJSON meshes in parallel before removing old layers (zero flicker!)
+      const [brStatesGeo, muniGeo, ...boundaryGeos] = await Promise.all([
+        fetchBrazilStatesGeoJson(),
+        mode === 'municipal' || mode === 'compare'
+          ? fetchNortheastMunicipalitiesGeoJson()
+          : Promise.resolve(null),
+        ...activeBoundaryIds.map((bId) => fetchBoundaryGeoJson(bId)),
+      ]);
+
+      if (cancelled || view.destroyed) return;
+
+      // Clean previous Swipe widget & old layers
       if (swipeWidgetRef.current) {
         view.ui.remove(swipeWidgetRef.current);
         swipeWidgetRef.current.destroy();
         swipeWidgetRef.current = null;
       }
-      swipeLayersRef.current = { a: null, b: null };
-
-      // Clean previous dynamic layers & blob URLs
       dynamicLayersRef.current.forEach((l) => map.remove(l));
       dynamicLayersRef.current = [];
-      blobUrlsRef.current.forEach((u) => URL.revokeObjectURL(u));
+      const prevBlobs = blobUrlsRef.current;
       blobUrlsRef.current = [];
       labelsLayer.removeAll();
-
-      const [brStatesGeo, neMuniGeo] = await Promise.all([
-        fetchBrazilStatesGeoJson(),
-        mode === 'municipal' || mode === 'compare'
-          ? fetchNortheastMunicipalitiesGeoJson()
-          : Promise.resolve(null),
-      ]);
-
-      if (cancelled) return;
 
       const added: __esri.Layer[] = [];
 
       const containerW = containerRef.current?.clientWidth ?? 800;
       const responsiveZoomOffset = containerW < 420 ? -0.85 : containerW < 560 ? -0.55 : 0;
       const effectiveZoom = Math.max(2.8, defaultZoom + responsiveZoomOffset);
+      const targetCamera = getTargetCamera(mode, activeArea, effectiveZoom);
+      homeCameraRef.current = targetCamera;
 
       // 1. Data choropleth layer(s) — inserted right above World_Light_Gray_Base (index 1)
       if (mode === 'municipal') {
-        if (neMuniGeo) {
+        if (muniGeo) {
           const muniLayer = buildMunicipalGeoJsonLayer(
-            neMuniGeo,
+            muniGeo,
             municipalities,
             classBreaks,
             yearLabel,
@@ -415,14 +565,14 @@ export const CropProductionMap: React.FC<CropProductionMapProps> = ({
             yieldUnitLabel,
             paletteSteps,
             paletteBorder,
-            blobUrlsRef.current
+            blobUrlsRef.current,
+            muniCentroidsRef.current
           );
           if (muniLayer) {
             map.add(muniLayer, 1);
             added.push(muniLayer);
           }
         } else {
-          // Offline fallback points
           municipalities.forEach((m) => {
             labelsLayer.add(
               new Graphic({
@@ -438,7 +588,7 @@ export const CropProductionMap: React.FC<CropProductionMapProps> = ({
           });
         }
 
-        // Crisp black Brazil state borders on top of municipal fill
+        // Crisp dark-slate Brazil state borders on top of municipal fill
         const brBlob = new Blob([JSON.stringify(brStatesGeo)], { type: 'application/json' });
         const brUrl = URL.createObjectURL(brBlob);
         blobUrlsRef.current.push(brUrl);
@@ -446,20 +596,38 @@ export const CropProductionMap: React.FC<CropProductionMapProps> = ({
         const bordersLayer = new GeoJSONLayer({
           url: brUrl,
           title: 'Limites Estaduais',
-          renderer: new UniqueValueRenderer({
-            field: 'uf',
-            defaultSymbol: new SimpleFillSymbol({
+          popupEnabled: false,
+          renderer: new SimpleRenderer({
+            symbol: new SimpleFillSymbol({
               color: [255, 255, 255, 0],
-              outline: { color: '#1E293B', width: 1.15 },
+              outline: { color: '#334155', width: 1.0 },
             }),
-            uniqueValueInfos: [],
           }),
         });
         map.add(bordersLayer, 1 + added.length);
         added.push(bordersLayer);
 
-        // NE state UF labels
-        NORTHEAST_STATES.forEach((st) => {
+        // Colored territorial boundary outlines (SUDENE green, Semiárido purple, Caatinga orange)
+        activeBoundaryIds.forEach((bId, idx) => {
+          const geo = boundaryGeos[idx];
+          if (!geo) return;
+          const isSubordinateSudene = bId === 'sudene' && activeBoundaryIds.length > 1;
+          const bLayer = buildBoundaryOutlineLayer(
+            geo,
+            bId,
+            blobUrlsRef.current,
+            isSubordinateSudene ? 1.9 : undefined
+          );
+          map.add(bLayer, 1 + added.length);
+          added.push(bLayer);
+        });
+
+        // NE state UF labels (+ MG/ES when Sudene, Semiárido or Caatinga is active)
+        const ufLabelsToShow = [
+          ...NORTHEAST_STATES.map((s) => ({ uf: s.uf as string, center: s.center })),
+          ...(activeArea !== 'nordeste' ? EXTRA_SUDENE_LABELS : []),
+        ];
+        ufLabelsToShow.forEach((st) => {
           labelsLayer.add(
             new Graphic({
               geometry: new Point({ longitude: st.center[0], latitude: st.center[1] }),
@@ -473,8 +641,6 @@ export const CropProductionMap: React.FC<CropProductionMapProps> = ({
             })
           );
         });
-
-        view.goTo({ center: [-48.0, -12.2], zoom: effectiveZoom }, { duration: 350 }).catch(() => {});
       } else if (mode === 'state') {
         const byUf = new Map(stateRecords.map((r) => [r.uf, r]));
         const brBlob = new Blob([JSON.stringify(brStatesGeo)], { type: 'application/json' });
@@ -498,7 +664,9 @@ export const CropProductionMap: React.FC<CropProductionMapProps> = ({
               return {
                 value: uf,
                 symbol: new SimpleFillSymbol({
-                  color: rec ? getColorForValue(rec.productionTons, classBreaks, paletteSteps) : [255, 255, 255, 0.02],
+                  color: rec
+                    ? getColorForValue(rec.productionTons, classBreaks, paletteSteps)
+                    : [255, 255, 255, 0.02],
                   outline: {
                     color: isSelected ? '#1F4E37' : '#1E293B',
                     width: isSelected ? 2.6 : 1.05,
@@ -512,23 +680,21 @@ export const CropProductionMap: React.FC<CropProductionMapProps> = ({
             content: (feature: { graphic: Graphic }) => {
               const uf = String(feature.graphic.attributes?.uf ?? '');
               const rec = stateRecords.find((r) => r.uf === uf);
-              if (!rec) return 'Sem produção registrada na amostra.';
+              if (!rec) return 'Sem produção registrada.';
               return `Produção (${yearLabel}): <b>${formatNumber(rec.productionTons)} ${unitLabel}</b><br/>Rendimento: <b>${formatNumber(rec.yieldKgHa)} ${yieldUnitLabel}</b><br/>Área colhida: <b>${formatNumber(rec.harvestedAreaHa)} ha</b>`;
             },
           },
         });
         map.add(stateLayer, 1);
         added.push(stateLayer);
-
-        view.goTo({ center: [-52.0, -14.8], zoom: effectiveZoom }, { duration: 350 }).catch(() => {});
       } else {
-        // COMPARATIVO MODE with ArcGIS Swipe Widget!
+        // COMPARATIVO MODE with ArcGIS Swipe Widget
         let layerA: GeoJSONLayer | null = null;
         let layerB: GeoJSONLayer | null = null;
 
-        if (neMuniGeo) {
+        if (muniGeo) {
           layerA = buildMunicipalGeoJsonLayer(
-            neMuniGeo,
+            muniGeo,
             municipalitiesA,
             classBreaks,
             yearALabel,
@@ -536,10 +702,11 @@ export const CropProductionMap: React.FC<CropProductionMapProps> = ({
             yieldUnitLabel,
             paletteSteps,
             paletteBorder,
-            blobUrlsRef.current
+            blobUrlsRef.current,
+            muniCentroidsRef.current
           );
           layerB = buildMunicipalGeoJsonLayer(
-            neMuniGeo,
+            muniGeo,
             municipalitiesB,
             classBreaks,
             yearBLabel,
@@ -547,7 +714,8 @@ export const CropProductionMap: React.FC<CropProductionMapProps> = ({
             yieldUnitLabel,
             paletteSteps,
             paletteBorder,
-            blobUrlsRef.current
+            blobUrlsRef.current,
+            muniCentroidsRef.current
           );
           if (layerA) {
             map.add(layerA, 1);
@@ -559,7 +727,6 @@ export const CropProductionMap: React.FC<CropProductionMapProps> = ({
           }
         }
 
-        // Crisp black Brazil state borders on top
         const brBlob = new Blob([JSON.stringify(brStatesGeo)], { type: 'application/json' });
         const brUrl = URL.createObjectURL(brBlob);
         blobUrlsRef.current.push(brUrl);
@@ -567,19 +734,31 @@ export const CropProductionMap: React.FC<CropProductionMapProps> = ({
         const bordersLayer = new GeoJSONLayer({
           url: brUrl,
           title: 'Limites Estaduais',
-          renderer: new UniqueValueRenderer({
-            field: 'uf',
-            defaultSymbol: new SimpleFillSymbol({
+          popupEnabled: false,
+          renderer: new SimpleRenderer({
+            symbol: new SimpleFillSymbol({
               color: [255, 255, 255, 0],
-              outline: { color: '#1E293B', width: 1.05 },
+              outline: { color: '#334155', width: 1.0 },
             }),
-            uniqueValueInfos: [],
           }),
         });
         map.add(bordersLayer, 1 + added.length);
         added.push(bordersLayer);
 
-        swipeLayersRef.current = { a: layerA, b: layerB };
+        // Colored territorial boundary outlines in Comparativo too!
+        activeBoundaryIds.forEach((bId, idx) => {
+          const geo = boundaryGeos[idx];
+          if (!geo) return;
+          const isSubordinateSudene = bId === 'sudene' && activeBoundaryIds.length > 1;
+          const bLayer = buildBoundaryOutlineLayer(
+            geo,
+            bId,
+            blobUrlsRef.current,
+            isSubordinateSudene ? 1.9 : undefined
+          );
+          map.add(bLayer, 1 + added.length);
+          added.push(bLayer);
+        });
 
         if (swipeActive && layerA && layerB) {
           const swipe = new Swipe({
@@ -592,11 +771,17 @@ export const CropProductionMap: React.FC<CropProductionMapProps> = ({
           view.ui.add(swipe);
           swipeWidgetRef.current = swipe;
         }
-
-        view.goTo({ center: [-52.8, -14.2], zoom: effectiveZoom }, { duration: 350 }).catch(() => {});
       }
 
       dynamicLayersRef.current = added;
+      view.goTo(targetCamera, { duration: 350 }).catch(() => {});
+
+      // Revoke previous blobs slightly after swap so workers finish cleanly
+      if (prevBlobs.length > 0) {
+        setTimeout(() => {
+          prevBlobs.forEach((u) => URL.revokeObjectURL(u));
+        }, 500);
+      }
     };
 
     rebuild();
@@ -606,6 +791,8 @@ export const CropProductionMap: React.FC<CropProductionMapProps> = ({
     };
   }, [
     mode,
+    activeArea,
+    activeBoundaryIds,
     municipalities,
     municipalitiesA,
     municipalitiesB,
@@ -627,8 +814,10 @@ export const CropProductionMap: React.FC<CropProductionMapProps> = ({
   ]);
 
   const handleSelectSearchResult = (item: { lng: number; lat: number; uf: string }) => {
-    if (viewRef.current) {
-      viewRef.current.goTo({ center: [item.lng, item.lat], zoom: mode === 'state' ? 6 : 8 }, { duration: 500 }).catch(() => {});
+    if (viewRef.current && !viewRef.current.destroyed) {
+      viewRef.current
+        .goTo({ center: [item.lng, item.lat], zoom: mode === 'state' ? 6 : 8 }, { duration: 500 })
+        .catch(() => {});
     }
     if (mode === 'state' && onSelectUf) {
       onSelectUf(item.uf);
@@ -637,72 +826,107 @@ export const CropProductionMap: React.FC<CropProductionMapProps> = ({
     setSearchQuery('');
   };
 
+  const hasZoomControls = mode !== 'compare' && showNavControls;
+
   return (
     <div className="flex flex-col w-full h-full min-h-0 flex-1">
-      <div className={`relative w-full ${heightClass} rounded-lg overflow-hidden border border-slate-200 bg-[#E5E8EC]`}>
-        <div ref={containerRef} className="w-full h-full" />
+      <div
+        className={`relative w-full ${heightClass} rounded-lg overflow-hidden border border-slate-200 bg-[#E5E8EC]`}
+      >
+        {/* Absolute inset-0 guarantees non-zero height inside flex-1 containers on all browsers */}
+        <div ref={containerRef} className="absolute inset-0 w-full h-full" />
 
-        {/* Top-right Search Widget (Visão Geral & Por estado; hidden in ultra-clean Comparativo) */}
-        {mode !== 'compare' && showNavControls && (
-        <div className="absolute top-3 right-3 z-20 flex flex-col items-end">
-          {!searchOpen ? (
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              title="Pesquisar município ou estado"
-              className="w-8 h-8 rounded bg-white hover:bg-slate-50 border border-slate-300/90 shadow flex items-center justify-center text-slate-700"
-            >
-              <Search className="w-4 h-4" />
-            </button>
-          ) : (
-            <div className="w-60 bg-white rounded-lg shadow-lg border border-slate-200 overflow-hidden">
-              <div className="flex items-center px-2.5 py-1.5 border-b border-slate-100">
-                <Search className="w-3.5 h-3.5 text-slate-400 mr-1.5 shrink-0" />
-                <input
-                  type="text"
-                  autoFocus
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={mode === 'state' ? 'Buscar estado...' : 'Buscar município...'}
-                  className="flex-1 text-xs text-slate-700 focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchOpen(false);
-                    setSearchQuery('');
-                  }}
-                  className="text-slate-400 hover:text-slate-600"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
-              {searchQuery && (
-                <div className="max-h-44 overflow-y-auto divide-y divide-slate-100">
-                  {searchCandidates.length === 0 ? (
-                    <p className="text-[11px] text-slate-400 p-2.5 text-center">Nenhum resultado</p>
-                  ) : (
-                    searchCandidates.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => handleSelectSearchResult(item)}
-                        className="w-full text-left px-2.5 py-1.5 hover:bg-slate-50 flex items-center justify-between text-xs"
-                      >
-                        <span className="font-medium text-slate-700 truncate">{item.label}</span>
-                        <span className="text-[11px] text-slate-500 ml-2 shrink-0">{item.sub}</span>
-                      </button>
-                    ))
-                  )}
+        {/* Home Button ("Casinha") — ALWAYS visible on every tab/recorte to reset to initial position */}
+        <button
+          type="button"
+          onClick={handleResetHome}
+          title="Voltar à posição inicial do mapa"
+          aria-label="Voltar à posição inicial do mapa"
+          style={{ top: hasZoomControls ? '128px' : '14px', left: '15px' }}
+          className="absolute z-20 w-8 h-8 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300/80 rounded-[6px] shadow-[0_1px_4px_rgba(0,0,0,0.16)] flex items-center justify-center transition-colors"
+        >
+          <HomeIcon className="w-4 h-4" />
+        </button>
+
+        {/* Active Territorial Boundary Legend Pill (Sudene green, Semiárido purple, Caatinga orange) */}
+        {activeBoundaryIds.length > 0 && (
+          <div className="absolute bottom-7 right-2.5 z-20 bg-white/92 backdrop-blur-sm border border-slate-200/90 rounded-md px-2.5 py-1.5 shadow-sm flex flex-col gap-1 pointer-events-none">
+            {[...activeBoundaryIds].reverse().map((bId) => {
+              const st = BOUNDARY_STYLES[bId];
+              return (
+                <div key={bId} className="flex items-center gap-2 text-[10.5px] font-semibold text-slate-700">
+                  <span
+                    className="inline-block w-4 h-[3px] rounded-full shrink-0"
+                    style={{ backgroundColor: st.color }}
+                  />
+                  <span>{st.label}</span>
                 </div>
-              )}
-            </div>
-          )}
-        </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Top-right Search Widget (Visão Geral & Por estado) */}
+        {mode !== 'compare' && showNavControls && (
+          <div className="absolute top-3 right-3 z-20 flex flex-col items-end">
+            {!searchOpen ? (
+              <button
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                title="Pesquisar município ou estado"
+                className="w-8 h-8 rounded bg-white hover:bg-slate-50 border border-slate-300/90 shadow flex items-center justify-center text-slate-700"
+              >
+                <Search className="w-4 h-4" />
+              </button>
+            ) : (
+              <div className="w-60 bg-white rounded-lg shadow-lg border border-slate-200 overflow-hidden">
+                <div className="flex items-center px-2.5 py-1.5 border-b border-slate-100">
+                  <Search className="w-3.5 h-3.5 text-slate-400 mr-1.5 shrink-0" />
+                  <input
+                    type="text"
+                    autoFocus
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder={mode === 'state' ? 'Buscar estado...' : 'Buscar município...'}
+                    className="flex-1 text-xs text-slate-700 focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchOpen(false);
+                      setSearchQuery('');
+                    }}
+                    className="text-slate-400 hover:text-slate-600"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                {searchQuery && (
+                  <div className="max-h-44 overflow-y-auto divide-y divide-slate-100">
+                    {searchCandidates.length === 0 ? (
+                      <p className="text-[11px] text-slate-400 p-2.5 text-center">Nenhum resultado</p>
+                    ) : (
+                      searchCandidates.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => handleSelectSearchResult(item)}
+                          className="w-full text-left px-2.5 py-1.5 hover:bg-slate-50 flex items-center justify-between text-xs"
+                        >
+                          <span className="font-medium text-slate-700 truncate">{item.label}</span>
+                          <span className="text-[11px] text-slate-500 ml-2 shrink-0">{item.sub}</span>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         )}
       </div>
 
-      {/* Bottom Legend Bar + Optional "Oscilar" Swipe Toggle in Comparativo mode (exact reference layout) */}
+      {/* Bottom Legend Bar + Optional "Oscilar" Swipe Toggle in Comparativo mode */}
       <div className="mt-3 pt-1 shrink-0 flex flex-wrap items-center justify-between gap-4 px-2">
         {mode === 'compare' && (
           <div className="flex items-center gap-4 relative">

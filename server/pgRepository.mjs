@@ -93,13 +93,13 @@ export async function readSiteContentFromPg(pool) {
       areaStats[a][Number(r.ano)] = {
         year: Number(r.ano),
         productionTons: Math.round(Number(r.producao_t ?? 0)),
-        yieldKgHa: Math.trunc(Number(r.rendimento_kg_ha ?? 0)),
+        yieldKgHa: Math.round(Number(r.rendimento_kg_ha ?? 0)),
         productionValueBRL: Math.round(Number(r.valor_brl ?? 0)),
         plantedAreaHa: Math.round(Number(r.area_plantada_ha ?? 0)),
         harvestedAreaHa: Math.round(Number(r.area_colhida_ha ?? 0)),
         nationalSharePct: Number(r.representatividade_nacional_pct ?? 0),
         nationalProductionTons: Math.round(Number(r.nacional_producao_t ?? 0)),
-        nationalYieldKgHa: Math.trunc(Number(r.nacional_rendimento_kg_ha ?? 0)),
+        nationalYieldKgHa: Math.round(Number(r.nacional_rendimento_kg_ha ?? 0)),
         nationalValueBRL: Math.round(Number(r.nacional_valor_brl ?? 0)),
       };
     }
@@ -130,7 +130,7 @@ export async function readSiteContentFromPg(pool) {
       ibgeCode: String(s.codigo_uf).trim(),
       year: Number(s.ano),
       productionTons: Math.round(Number(s.producao_t ?? 0)),
-      yieldKgHa: Math.trunc(Number(s.rendimento_kg_ha ?? 0)),
+      yieldKgHa: Math.round(Number(s.rendimento_kg_ha ?? 0)),
       productionValueBRL: Math.round(Number(s.valor_brl ?? 0)),
       plantedAreaHa: Math.round(Number(s.area_plantada_ha ?? 0)),
       harvestedAreaHa: Math.round(Number(s.area_colhida_ha ?? 0)),
@@ -149,7 +149,7 @@ export async function readSiteContentFromPg(pool) {
         year: Number(m.ano),
         areas,
         productionTons: Math.round(Number(m.producao_t ?? 0)),
-        yieldKgHa: Math.trunc(Number(m.rendimento_kg_ha ?? 0)),
+        yieldKgHa: Math.round(Number(m.rendimento_kg_ha ?? 0)),
         productionValueBRL: Math.round(Number(m.valor_brl ?? 0)),
         plantedAreaHa: Math.round(Number(m.area_plantada_ha ?? 0)),
         harvestedAreaHa: Math.round(Number(m.area_colhida_ha ?? 0)),

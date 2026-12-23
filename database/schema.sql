@@ -1,7 +1,7 @@
 -- ============================================================================
 -- Schema PostgreSQL — Perfil Produtivo Agrícola (Data Nordeste / SUDENE)
 -- Fonte dos dados: Pesquisa Agrícola Municipal (PAM / IBGE)
--- Regra de Rendimento Agregado: TRUNC((producao * 1000) / area_colhida)
+-- Regra de Rendimento Agregado: ROUND((producao * 1000) / area_colhida, 0) — inteiro sem casas decimais (padrão IBGE)
 -- ============================================================================
 
 CREATE TABLE IF NOT EXISTS culturas (
@@ -90,7 +90,7 @@ CREATE TABLE IF NOT EXISTS cms_conteudo (
 
 -- ============================================================================
 -- VIEW: Consolidação Estadual por Cultura e Ano
--- Rendimento calculado pela regra oficial: TRUNC((producao * 1000) / area_colhida)
+-- Rendimento calculado pela regra oficial IBGE: ROUND((producao * 1000) / area_colhida, 0)
 -- ============================================================================
 CREATE OR REPLACE VIEW vw_pam_estadual AS
 WITH muni_agg AS (
@@ -106,7 +106,7 @@ WITH muni_agg AS (
     SUM(p.area_colhida_ha) AS area_colhida_ha,
     CASE
       WHEN SUM(p.area_colhida_ha) > 0
-      THEN TRUNC(((SUM(p.producao_t) * 1000.0) / SUM(p.area_colhida_ha))::numeric, 0)::integer
+      THEN ROUND(((SUM(p.producao_t) * 1000.0) / SUM(p.area_colhida_ha))::numeric, 0)::integer
       ELSE 0
     END AS rendimento_kg_ha
   FROM pam_municipal p
@@ -127,7 +127,7 @@ SELECT
   e.area_colhida_ha,
   CASE
     WHEN e.area_colhida_ha > 0
-    THEN TRUNC(((e.producao_t * 1000.0) / e.area_colhida_ha)::numeric, 0)::integer
+    THEN ROUND(((e.producao_t * 1000.0) / e.area_colhida_ha)::numeric, 0)::integer
     ELSE e.rendimento_kg_ha
   END AS rendimento_kg_ha
 FROM pam_estadual_extra e
@@ -141,7 +141,7 @@ WHERE NOT EXISTS (
 
 -- ============================================================================
 -- VIEW: Consolidação por Recorte Territorial (Nordeste, Sudene, Semiárido, Caatinga, Nacional)
--- Rendimento calculado pela regra oficial: TRUNC((producao * 1000) / area_colhida)
+-- Rendimento calculado pela regra oficial IBGE: ROUND((producao * 1000) / area_colhida, 0)
 -- ============================================================================
 CREATE OR REPLACE VIEW vw_pam_recortes AS
 WITH recortes_base AS (
@@ -165,7 +165,7 @@ nacional AS (
     SUM(valor_brl) AS nacional_valor_brl,
     CASE
       WHEN SUM(area_colhida_ha) > 0
-      THEN TRUNC(((SUM(producao_t) * 1000.0) / SUM(area_colhida_ha))::numeric, 0)::integer
+      THEN ROUND(((SUM(producao_t) * 1000.0) / SUM(area_colhida_ha))::numeric, 0)::integer
       ELSE 0
     END AS nacional_rendimento_kg_ha
   FROM vw_pam_estadual
@@ -181,7 +181,7 @@ SELECT
   SUM(r.area_colhida_ha) AS area_colhida_ha,
   CASE
     WHEN SUM(r.area_colhida_ha) > 0
-    THEN TRUNC(((SUM(r.producao_t) * 1000.0) / SUM(r.area_colhida_ha))::numeric, 0)::integer
+    THEN ROUND(((SUM(r.producao_t) * 1000.0) / SUM(r.area_colhida_ha))::numeric, 0)::integer
     ELSE 0
   END AS rendimento_kg_ha,
   COALESCE(n.nacional_producao_t, SUM(r.producao_t)) AS nacional_producao_t,

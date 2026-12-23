@@ -12,6 +12,7 @@
     "db:template": "node scripts/create-excel-template.mjs",
     "db:import": "node scripts/import-excel-to-pg.mjs",
     "db:import-csv": "node scripts/import-csv-to-pg.mjs",
+    "db:recortes": "node scripts/import-recortes-to-pg.mjs",
     "db:export": "node scripts/export-pg-to-json.mjs",
     "data:from-excel": "node scripts/excel-to-json.mjs"
   },

@@ -23,3 +23,6 @@ Thumbs.db
 
 # Cache intermediário do extrator PAM/SIDRA (mantém script e CSVs consolidados versionados)
 etl_pam/cache/
+
+# Shapefiles brutos pesados (mantém no Git apenas as malhas leves public/geo/*.geojson e a lista de municípios)
+etl_pam/recortes/*.zip

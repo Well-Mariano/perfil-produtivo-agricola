@@ -235,19 +235,30 @@ async function loadRecortesFile(filePath) {
     const codigo_ibge = String(codeRaw).replace(/\D/g, '').padStart(7, '0');
     if (codigo_ibge.length !== 7 || codigo_ibge === '0000000') continue;
 
+    const findColValue = (keys, substring) => {
+      for (const k of keys) {
+        if (k in norm) return norm[k];
+      }
+      if (substring) {
+        const matchKey = Object.keys(norm).find((k) => k.includes(substring));
+        if (matchKey) return norm[matchKey];
+      }
+      return undefined;
+    };
+
     const entry = {};
-    if ('is_nordeste' in norm || 'nordeste' in norm) {
-      entry.is_nordeste = parseBool(norm.is_nordeste ?? norm.nordeste);
-    }
-    if ('is_sudene' in norm || 'sudene' in norm) {
-      entry.is_sudene = parseBool(norm.is_sudene ?? norm.sudene);
-    }
-    if ('is_semiarido' in norm || 'semiarido' in norm || 'semiárido' in norm) {
-      entry.is_semiarido = parseBool(norm.is_semiarido ?? norm.semiarido ?? norm['semiárido']);
-    }
-    if ('is_caatinga' in norm || 'caatinga' in norm) {
-      entry.is_caatinga = parseBool(norm.is_caatinga ?? norm.caatinga);
-    }
+    const vNe = findColValue(['is_nordeste', 'nordeste'], 'nordeste');
+    if (vNe !== undefined) entry.is_nordeste = parseBool(vNe);
+
+    const vSud = findColValue(['is_sudene', 'sudene'], 'sudene');
+    if (vSud !== undefined) entry.is_sudene = parseBool(vSud);
+
+    const vSemi = findColValue(['is_semiarido', 'semiarido', 'semiárido'], 'semi');
+    if (vSemi !== undefined) entry.is_semiarido = parseBool(vSemi);
+
+    const vCaat = findColValue(['is_caatinga', 'caatinga'], 'caatinga');
+    if (vCaat !== undefined) entry.is_caatinga = parseBool(vCaat);
+
     map.set(codigo_ibge, entry);
   }
   return map;
@@ -282,10 +293,29 @@ async function main() {
   }
 
   let recortesMap = null;
+  let resolvedRecortesPath = '';
   if (opts.recortesPath) {
-    const recPath = path.resolve(process.cwd(), opts.recortesPath);
-    recortesMap = await loadRecortesFile(recPath);
-    console.log(`[Recortes] Carregados ${recortesMap.size} municípios de: ${recPath}`);
+    resolvedRecortesPath = path.resolve(process.cwd(), opts.recortesPath);
+  } else {
+    // Auto-detecta a lista oficial em etl_pam/recortes/ se existir
+    const defaultCandidates = [
+      path.join(ROOT_DIR, 'etl_pam', 'recortes', 'recortes_municipios.csv'),
+      path.join(ROOT_DIR, 'etl_pam', 'recortes', 'lista_municipios_area_de_interesse.xlsx'),
+    ];
+    for (const cand of defaultCandidates) {
+      try {
+        await fs.access(cand);
+        resolvedRecortesPath = cand;
+        break;
+      } catch {
+        // try next
+      }
+    }
+  }
+
+  if (resolvedRecortesPath) {
+    recortesMap = await loadRecortesFile(resolvedRecortesPath);
+    console.log(`[Recortes] Carregados ${recortesMap.size} municípios de: ${resolvedRecortesPath}`);
   }
 
   // Parse & deduplicate
@@ -341,9 +371,9 @@ async function main() {
     const rawYield = parsePtNumber(r.rendimento_medio ?? r.rendimento_medio_kg_ha);
     const rendimento_kg_ha =
       rawYield > 0
-        ? Math.trunc(rawYield)
+        ? Math.round(rawYield)
         : area_colhida_ha > 0 && producao_t > 0
-          ? Math.trunc((producao_t * 1000) / area_colhida_ha)
+          ? Math.round((producao_t * 1000) / area_colhida_ha)
           : 0;
 
     pamRecords.push({
@@ -375,10 +405,13 @@ async function main() {
   const yearsSorted = Array.from(yearsSet).sort((a, b) => a - b);
   const munis = Array.from(muniMap.values());
   const nordesteMunisCount = munis.filter((m) => m.is_nordeste).length;
+  const sudeneMunisCount = munis.filter((m) => m.is_sudene).length;
+  const semiaridoMunisCount = munis.filter((m) => m.is_semiarido).length;
+  const caatingaMunisCount = munis.filter((m) => m.is_caatinga).length;
 
   console.log('\n================= RESUMO DA LEITURA =================');
   console.log(`  Linhas válidas (pam_municipal) : ${pamRecords.length.toLocaleString('pt-BR')}`);
-  console.log(`  Municípios únicos              : ${munis.length.toLocaleString('pt-BR')} (${nordesteMunisCount.toLocaleString('pt-BR')} no Nordeste)`);
+  console.log(`  Municípios únicos              : ${munis.length.toLocaleString('pt-BR')} (NE=${nordesteMunisCount}, Sudene=${sudeneMunisCount}, Semiárido=${semiaridoMunisCount}, Caatinga=${caatingaMunisCount})`);
   console.log(`  Culturas únicas (cultura_id)   : ${cropsSeen.size}`);
   console.log(`  Anos no arquivo                : ${yearsSorted.join(', ')}`);
   if (skippedByYear > 0) console.log(`  Ignoradas por --only-years     : ${skippedByYear.toLocaleString('pt-BR')}`);
