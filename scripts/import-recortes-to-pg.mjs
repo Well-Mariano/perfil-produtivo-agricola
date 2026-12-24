@@ -113,7 +113,9 @@ async function main() {
 
     munis.push({
       codigo_ibge,
-      nome: String(norm.municipio ?? norm.nome ?? codigo_ibge).trim(),
+      nome: String(norm.municipio ?? norm.nome ?? codigo_ibge)
+        .replace(/\s*(?:[-–]\s*[A-Z]{2}|\([A-Z]{2}\))\s*$/i, '')
+        .trim(),
       uf: ufMeta.uf,
       nome_uf: ufMeta.nome,
       codigo_uf: codUf,

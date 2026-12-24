@@ -288,8 +288,9 @@ export const NortheastLeadersMap: React.FC<NortheastLeadersMapProps> = ({
         color: '#D8F0FF',
       },
       constraints: {
-        minZoom: 3.8,
+        minZoom: 4,
         maxZoom: 8,
+        snapToZoom: false,
         rotationEnabled: false,
       },
       ui: {

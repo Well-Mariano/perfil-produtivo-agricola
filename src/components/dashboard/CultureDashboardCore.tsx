@@ -19,7 +19,11 @@ import { RankingBarChart } from '../charts/RankingBarChart';
 import type { AreaOfInterest, CropItem } from '../../types/pam';
 import { formatCompactBRL, formatNumber, formatPercent } from '../../utils/formatters';
 import { generateCropPalette } from '../../utils/colorPalette';
-import type { ClassificationMethod } from '../../utils/classification';
+import {
+  computeClassBreaks,
+  getClassIndexForValue,
+  type ClassificationMethod,
+} from '../../utils/classification';
 
 export type DashboardTab = 'visao-geral' | 'por-estado' | 'comparativo';
 export type CompareArea = 'nacional' | AreaOfInterest;
@@ -169,6 +173,11 @@ export interface CultureDashboardCoreProps {
   compare?: DashboardCompareConfig;
   drawer?: DashboardDrawerConfig;
   isEditorPreview?: boolean;
+}
+
+function formatMuniLabel(name: string, uf: string): string {
+  const cleanName = name.replace(/\s*(?:[-–]\s*[A-Z]{2}|\([A-Z]{2}\))\s*$/i, '').trim();
+  return uf ? `${cleanName}-${uf}` : cleanName;
 }
 
 export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
@@ -343,6 +352,17 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [showCompareReasonBox, setShowCompareReasonBox] = useState(false);
 
+  // Bidirectional interactive filters across Map <-> Charts <-> KPIs <-> Legend!
+  const [selectedMuniCode, setSelectedMuniCode] = useState<string | null>(null);
+  const [selectedClassIndex, setSelectedClassIndex] = useState<number | null>(null);
+  const [zoomToMuniTick, setZoomToMuniTick] = useState(0);
+
+  // Reset cross-filters cleanly when switching crop, tab, area, or year
+  useEffect(() => {
+    setSelectedMuniCode(null);
+    setSelectedClassIndex(null);
+  }, [crop.id, activeTab, area, compareArea, selectedYear, compareYearA, compareYearB]);
+
   // Keep selectedYear & comparison years valid if availableYears updates from PostgreSQL
   useEffect(() => {
     if (years.length === 0) return;
@@ -441,6 +461,158 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
     [crop.stateStats, selectedYear]
   );
 
+  // Stable full-recorte class breaks (so clicking a legend class or municipality never shifts legend ranges!)
+  const activeClassBreaks = useMemo(() => {
+    let vals: number[];
+    if (activeTab === 'por-estado') {
+      vals = stateRecordsYear.map((s) => s.productionTons);
+    } else if (activeTab === 'comparativo') {
+      vals = [
+        ...compareMunisA.map((m) => m.productionTons),
+        ...compareMunisB.map((m) => m.productionTons),
+      ];
+    } else {
+      vals = filteredMunicipalities.map((m) => m.productionTons);
+    }
+    return computeClassBreaks(vals, 5, mapClassificationMethod);
+  }, [
+    activeTab,
+    filteredMunicipalities,
+    compareMunisA,
+    compareMunisB,
+    stateRecordsYear,
+    mapClassificationMethod,
+  ]);
+
+  // Filtered subsets driven by Legend Interval click and/or Municipality click
+  const classFilteredMunicipalities = useMemo(() => {
+    if (selectedClassIndex === null) return filteredMunicipalities;
+    return filteredMunicipalities.filter(
+      (m) => getClassIndexForValue(m.productionTons, activeClassBreaks, 5) === selectedClassIndex
+    );
+  }, [filteredMunicipalities, selectedClassIndex, activeClassBreaks]);
+
+  const classFilteredCompareA = useMemo(() => {
+    if (selectedClassIndex === null) return compareMunisA;
+    return compareMunisA.filter(
+      (m) => getClassIndexForValue(m.productionTons, activeClassBreaks, 5) === selectedClassIndex
+    );
+  }, [compareMunisA, selectedClassIndex, activeClassBreaks]);
+
+  const classFilteredCompareB = useMemo(() => {
+    if (selectedClassIndex === null) return compareMunisB;
+    return compareMunisB.filter(
+      (m) => getClassIndexForValue(m.productionTons, activeClassBreaks, 5) === selectedClassIndex
+    );
+  }, [compareMunisB, selectedClassIndex, activeClassBreaks]);
+
+  const classFilteredStates = useMemo(() => {
+    if (selectedClassIndex === null) return stateRecordsYear;
+    return stateRecordsYear.filter(
+      (s) => getClassIndexForValue(s.productionTons, activeClassBreaks, 5) === selectedClassIndex
+    );
+  }, [stateRecordsYear, selectedClassIndex, activeClassBreaks]);
+
+  const selectedMuniRecord = useMemo(
+    () =>
+      selectedMuniCode
+        ? filteredMunicipalities.find((m) => m.ibgeCode === selectedMuniCode) ?? null
+        : null,
+    [selectedMuniCode, filteredMunicipalities]
+  );
+
+  const selectedCompareMuniA = useMemo(
+    () =>
+      selectedMuniCode
+        ? compareMunisA.find((m) => m.ibgeCode === selectedMuniCode) ?? null
+        : null,
+    [selectedMuniCode, compareMunisA]
+  );
+
+  const selectedCompareMuniB = useMemo(
+    () =>
+      selectedMuniCode
+        ? compareMunisB.find((m) => m.ibgeCode === selectedMuniCode) ?? null
+        : null,
+    [selectedMuniCode, compareMunisB]
+  );
+
+  const handleToggleMunicipalityFromMap = (ibgeCode: string) => {
+    if (!ibgeCode) {
+      setSelectedMuniCode(null);
+      return;
+    }
+    setSelectedMuniCode((prev) => (prev === ibgeCode ? null : ibgeCode));
+  };
+
+  const handleToggleMunicipalityFromChart = (ibgeCode: string) => {
+    setSelectedMuniCode((prev) => {
+      if (prev === ibgeCode) return null;
+      setZoomToMuniTick((t) => t + 1);
+      return ibgeCode;
+    });
+  };
+
+  const handleToggleStateFromChart = (uf: string) => {
+    setSelectedUf((prev) => (prev === uf ? 'ALL' : uf));
+  };
+
+  const handleSelectLegendClass = (idx: number | null) => {
+    setSelectedClassIndex(idx);
+    setSelectedMuniCode(null);
+    if (activeTab === 'por-estado' && idx !== null) {
+      setSelectedUf('ALL');
+    }
+  };
+
+  const compareKpisInteractive = useMemo(() => {
+    const summarizeSubset = (
+      list: typeof compareMunisA,
+      fallback: { productionTons: number; yieldKgHa: number; yieldLabel: string },
+      selectedRec: typeof selectedCompareMuniA
+    ) => {
+      if (selectedRec) {
+        return {
+          productionTons: selectedRec.productionTons,
+          yieldKgHa: selectedRec.yieldKgHa,
+          yieldLabel: `Rendimento ${formatMuniLabel(selectedRec.name, selectedRec.uf)} (${yieldUnitText})`,
+        };
+      }
+      if (selectedMuniCode) {
+        return {
+          productionTons: 0,
+          yieldKgHa: 0,
+          yieldLabel: `Rendimento Município (${yieldUnitText})`,
+        };
+      }
+      if (selectedClassIndex !== null) {
+        const prod = list.reduce((acc, m) => acc + m.productionTons, 0);
+        const harv = list.reduce((acc, m) => acc + m.harvestedAreaHa, 0);
+        const yld = harv > 0 ? Math.round((prod * 1000) / harv) : 0;
+        return {
+          productionTons: Math.round(prod),
+          yieldKgHa: yld,
+          yieldLabel: `Rendimento da Faixa (${yieldUnitText})`,
+        };
+      }
+      return fallback;
+    };
+
+    return {
+      a: summarizeSubset(classFilteredCompareA, compareKpis.a, selectedCompareMuniA),
+      b: summarizeSubset(classFilteredCompareB, compareKpis.b, selectedCompareMuniB),
+    };
+  }, [
+    classFilteredCompareA,
+    classFilteredCompareB,
+    compareKpis,
+    selectedCompareMuniA,
+    selectedCompareMuniB,
+    selectedMuniCode,
+    selectedClassIndex,
+    yieldUnitText,
+  ]);
+
   const selectedStateRecord = useMemo(
     () => (selectedUf === 'ALL' ? null : stateRecordsYear.find((s) => s.uf === selectedUf) ?? null),
     [selectedUf, stateRecordsYear]
@@ -468,6 +640,24 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
           narrative: `Em ${selectedYear}, o estado de ${selectedStateRecord.ufName} produziu ${formatNumber(selectedStateRecord.productionTons)} ${qtyUnitLong} de ${crop.name}, apresentando um rendimento médio de ${formatNumber(selectedStateRecord.yieldKgHa)} ${yieldUnitFull}.`,
         };
       }
+      if (selectedClassIndex !== null) {
+        const prod = classFilteredStates.reduce((acc, s) => acc + s.productionTons, 0);
+        const val = classFilteredStates.reduce((acc, s) => acc + s.productionValueBRL, 0);
+        const harv = classFilteredStates.reduce((acc, s) => acc + s.harvestedAreaHa, 0);
+        const yld = harv > 0 ? Math.round((prod * 1000) / harv) : 0;
+        const share = statsCurrent.nationalValueBRL > 0 ? (val / statsCurrent.nationalValueBRL) * 100 : 0;
+        return {
+          prodLabel: resolvedProdKpiLabel,
+          prodValue: formatNumber(Math.round(prod)),
+          yieldLabel: `Rendimento da Faixa (${yieldUnitText})`,
+          yieldValue: formatNumber(yld),
+          valLabel: 'Valor da Produção (Faixa)',
+          valValue: formatCompactBRL(val),
+          shareLabel: 'Representatividade Nacional do valor',
+          shareValue: formatPercent(share, 1),
+          narrative: `Faixa selecionada na legenda: ${classFilteredStates.length} estado(s) somaram ${formatNumber(Math.round(prod))} ${qtyUnitLong} de ${crop.name} em ${selectedYear}.`,
+        };
+      }
       return {
         prodLabel: resolvedProdKpiLabel,
         prodValue: formatNumber(statsCurrent.nationalProductionTons),
@@ -478,6 +668,48 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
         shareLabel: kpis?.shareLabel || 'Representatividade Nacional do valor',
         shareValue: formatPercent(statsCurrent.nationalSharePct, 0),
         narrative: `Em ${selectedYear}, a produção nacional de ${crop.name} foi de ${formatNumber(statsCurrent.nationalProductionTons)} ${qtyUnitLong}, apresentando um rendimento de ${formatNumber(statsCurrent.nationalYieldKgHa)} ${yieldUnitFull}.`,
+      };
+    }
+
+    // Visão Geral — Selected single municipality!
+    if (selectedMuniRecord) {
+      const muniTitle = formatMuniLabel(selectedMuniRecord.name, selectedMuniRecord.uf);
+      const share =
+        statsCurrent.nationalValueBRL > 0
+          ? (selectedMuniRecord.productionValueBRL / statsCurrent.nationalValueBRL) * 100
+          : 0;
+      return {
+        prodLabel: resolvedProdKpiLabel,
+        prodValue: formatNumber(selectedMuniRecord.productionTons),
+        yieldLabel: `Rendimento ${muniTitle} (${yieldUnitText})`,
+        yieldValue: formatNumber(selectedMuniRecord.yieldKgHa),
+        valLabel: `Valor da Produção (${muniTitle})`,
+        valValue: formatCompactBRL(selectedMuniRecord.productionValueBRL),
+        shareLabel: 'Representatividade Nacional do valor',
+        shareValue: formatPercent(share, 2),
+        narrative: `Em ${selectedYear}, o município de ${muniTitle} produziu ${formatNumber(selectedMuniRecord.productionTons)} ${qtyUnitLong} de ${crop.name}, com rendimento médio de ${formatNumber(selectedMuniRecord.yieldKgHa)} ${yieldUnitFull} e área colhida de ${formatNumber(selectedMuniRecord.harvestedAreaHa)} ha.`,
+      };
+    }
+
+    // Visão Geral — Selected legend interval!
+    if (selectedClassIndex !== null) {
+      const prod = classFilteredMunicipalities.reduce((acc, m) => acc + m.productionTons, 0);
+      const val = classFilteredMunicipalities.reduce((acc, m) => acc + m.productionValueBRL, 0);
+      const harv = classFilteredMunicipalities.reduce((acc, m) => acc + m.harvestedAreaHa, 0);
+      const yld = harv > 0 ? Math.round((prod * 1000) / harv) : 0;
+      const share = statsCurrent.nationalValueBRL > 0 ? (val / statsCurrent.nationalValueBRL) * 100 : 0;
+      const low = activeClassBreaks[selectedClassIndex] ?? 0;
+      const high = activeClassBreaks[selectedClassIndex + 1] ?? 0;
+      return {
+        prodLabel: resolvedProdKpiLabel,
+        prodValue: formatNumber(Math.round(prod)),
+        yieldLabel: `Rendimento da Faixa (${yieldUnitText})`,
+        yieldValue: formatNumber(yld),
+        valLabel: 'Valor da Produção (Faixa)',
+        valValue: formatCompactBRL(val),
+        shareLabel: 'Representatividade Nacional do valor',
+        shareValue: formatPercent(share, 1),
+        narrative: `Em ${selectedYear}, os ${classFilteredMunicipalities.length} municípios na faixa de ${formatNumber(low)} a ${formatNumber(high)} ${qtyUnitLong} (${AREA_LABELS[area]}) somaram ${formatNumber(Math.round(prod))} ${qtyUnitLong} de ${crop.name}, com rendimento médio de ${formatNumber(yld)} ${yieldUnitFull}.`,
       };
     }
 
@@ -495,6 +727,11 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
   }, [
     activeTab,
     selectedStateRecord,
+    selectedMuniRecord,
+    selectedClassIndex,
+    classFilteredMunicipalities,
+    classFilteredStates,
+    activeClassBreaks,
     statsCurrent,
     selectedYear,
     area,
@@ -512,47 +749,73 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
 
   const productionChartData = useMemo(() => {
     if (activeTab === 'por-estado') {
-      return [...stateRecordsYear]
+      const base = selectedStateRecord ? [selectedStateRecord] : classFilteredStates;
+      return [...base]
         .sort((a, b) => b.productionTons - a.productionTons)
         .slice(0, byStateTopCount)
-        .map((s) => ({ label: s.ufName, value: s.productionTons }));
+        .map((s) => ({ id: s.uf, label: s.ufName, value: s.productionTons }));
     }
-    return [...filteredMunicipalities]
+    const base = selectedMuniRecord ? [selectedMuniRecord] : classFilteredMunicipalities;
+    return [...base]
       .sort((a, b) => b.productionTons - a.productionTons)
       .slice(0, chartTopCount)
-      .map((m) => ({ label: `${m.name}-${m.uf}`, value: m.productionTons }));
-  }, [activeTab, filteredMunicipalities, stateRecordsYear, chartTopCount, byStateTopCount]);
+      .map((m) => ({ id: m.ibgeCode, label: formatMuniLabel(m.name, m.uf), value: m.productionTons }));
+  }, [
+    activeTab,
+    selectedMuniRecord,
+    selectedStateRecord,
+    classFilteredMunicipalities,
+    classFilteredStates,
+    chartTopCount,
+    byStateTopCount,
+  ]);
 
   const yieldChartData = useMemo(() => {
     if (activeTab === 'por-estado') {
-      return [...stateRecordsYear]
+      const base = selectedStateRecord ? [selectedStateRecord] : classFilteredStates;
+      return [...base]
         .sort((a, b) => b.yieldKgHa - a.yieldKgHa)
         .slice(0, byStateTopCount)
-        .map((s) => ({ label: s.ufName, value: s.yieldKgHa }));
+        .map((s) => ({ id: s.uf, label: s.ufName, value: s.yieldKgHa }));
     }
-    return [...filteredMunicipalities]
+    const base = selectedMuniRecord ? [selectedMuniRecord] : classFilteredMunicipalities;
+    return [...base]
       .sort((a, b) => b.yieldKgHa - a.yieldKgHa)
       .slice(0, chartTopCount)
-      .map((m) => ({ label: `${m.name}-${m.uf}`, value: m.yieldKgHa }));
-  }, [activeTab, filteredMunicipalities, stateRecordsYear, chartTopCount, byStateTopCount]);
+      .map((m) => ({ id: m.ibgeCode, label: formatMuniLabel(m.name, m.uf), value: m.yieldKgHa }));
+  }, [
+    activeTab,
+    selectedMuniRecord,
+    selectedStateRecord,
+    classFilteredMunicipalities,
+    classFilteredStates,
+    chartTopCount,
+    byStateTopCount,
+  ]);
 
-  const compareChartA = useMemo(
-    () =>
-      [...compareMunisA]
-        .sort((a, b) => b.productionTons - a.productionTons)
-        .slice(0, compareTopCount)
-        .map((m) => ({ label: `${m.name}-${m.uf}`, value: m.productionTons })),
-    [compareMunisA, compareTopCount]
-  );
+  const compareChartA = useMemo(() => {
+    const base = selectedCompareMuniA
+      ? [selectedCompareMuniA]
+      : selectedMuniCode
+        ? []
+        : classFilteredCompareA;
+    return [...base]
+      .sort((a, b) => b.productionTons - a.productionTons)
+      .slice(0, compareTopCount)
+      .map((m) => ({ id: m.ibgeCode, label: formatMuniLabel(m.name, m.uf), value: m.productionTons }));
+  }, [classFilteredCompareA, selectedCompareMuniA, selectedMuniCode, compareTopCount]);
 
-  const compareChartB = useMemo(
-    () =>
-      [...compareMunisB]
-        .sort((a, b) => b.productionTons - a.productionTons)
-        .slice(0, compareTopCount)
-        .map((m) => ({ label: `${m.name}-${m.uf}`, value: m.productionTons })),
-    [compareMunisB, compareTopCount]
-  );
+  const compareChartB = useMemo(() => {
+    const base = selectedCompareMuniB
+      ? [selectedCompareMuniB]
+      : selectedMuniCode
+        ? []
+        : classFilteredCompareB;
+    return [...base]
+      .sort((a, b) => b.productionTons - a.productionTons)
+      .slice(0, compareTopCount)
+      .map((m) => ({ id: m.ibgeCode, label: formatMuniLabel(m.name, m.uf), value: m.productionTons }));
+  }, [classFilteredCompareB, selectedCompareMuniB, selectedMuniCode, compareTopCount]);
 
   const activeColumnOrder = activeTab === 'por-estado' ? byStateColumnOrder : overviewColumnOrder;
 
@@ -949,8 +1212,20 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
                   {activeTab === 'por-estado' ? byStateMapTitlePrefix : resolvedMapTitlePrefix}{' '}
                   {selectedYear}
                 </h2>
-                <span className="text-xs font-medium text-slate-500">
-                  {activeTab === 'visao-geral' ? `Municípios • ${AREA_LABELS[area]}` : 'Brasil por Estado'}
+                <span className="text-xs font-medium text-slate-500 flex items-center gap-2">
+                  {selectedMuniRecord && activeTab === 'visao-geral' ? (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedMuniCode(null)}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-cyan-50 text-cyan-800 border border-cyan-200 hover:bg-cyan-100 font-semibold transition-colors"
+                    >
+                      <span>{formatMuniLabel(selectedMuniRecord.name, selectedMuniRecord.uf)}</span>
+                      <X className="w-3 h-3" />
+                    </button>
+                  ) : null}
+                  <span>
+                    {activeTab === 'visao-geral' ? `Municípios • ${AREA_LABELS[area]}` : 'Brasil por Estado'}
+                  </span>
                 </span>
               </div>
               <div
@@ -964,6 +1239,12 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
                   stateRecords={stateRecordsYear}
                   selectedUf={selectedUf}
                   onSelectUf={activeTab === 'por-estado' ? (uf) => setSelectedUf(uf) : undefined}
+                  selectedMuniCode={selectedMuniCode}
+                  onSelectMunicipality={handleToggleMunicipalityFromMap}
+                  zoomToMuniTick={zoomToMuniTick}
+                  externalClassBreaks={activeClassBreaks}
+                  selectedClassIndex={selectedClassIndex}
+                  onSelectClassIndex={handleSelectLegendClass}
                   yearLabel={String(selectedYear)}
                   unitLabel={mapUnitLabel}
                   yieldUnitLabel={yieldUnitText}
@@ -1023,6 +1304,11 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
                 cardBackgroundColor={cardBackgroundColor}
                 titleColor={chartTitleColor}
                 titleSize={chartTitleSize}
+                selectedId={activeTab === 'por-estado' ? (selectedUf !== 'ALL' ? selectedUf : null) : selectedMuniCode}
+                onSelect={activeTab === 'por-estado' ? handleToggleStateFromChart : handleToggleMunicipalityFromChart}
+                onClearSelection={() =>
+                  activeTab === 'por-estado' ? setSelectedUf('ALL') : setSelectedMuniCode(null)
+                }
               />
               <RankingBarChart
                 title={activeTab === 'por-estado' ? byStateYieldChartTitle : resolvedYieldChartTitle}
@@ -1033,6 +1319,11 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
                 cardBackgroundColor={cardBackgroundColor}
                 titleColor={chartTitleColor}
                 titleSize={chartTitleSize}
+                selectedId={activeTab === 'por-estado' ? (selectedUf !== 'ALL' ? selectedUf : null) : selectedMuniCode}
+                onSelect={activeTab === 'por-estado' ? handleToggleStateFromChart : handleToggleMunicipalityFromChart}
+                onClearSelection={() =>
+                  activeTab === 'por-estado' ? setSelectedUf('ALL') : setSelectedMuniCode(null)
+                }
               />
               {showNarrativeNow && (
                 <div
@@ -1112,13 +1403,13 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
                     renderKpiCard(
                       <Scale className="w-8 h-8" />,
                       isFruitUnit ? `Produção (${qtyUnitShort})` : kpis?.prodLabel || 'Produção (t)',
-                      formatNumber(compareKpis.a.productionTons)
+                      formatNumber(compareKpisInteractive.a.productionTons)
                     )}
                   {compareShowYieldKpi &&
                     renderKpiCard(
                       <Tractor className="w-8 h-8" />,
-                      compareKpis.a.yieldLabel,
-                      formatNumber(compareKpis.a.yieldKgHa)
+                      compareKpisInteractive.a.yieldLabel,
+                      formatNumber(compareKpisInteractive.a.yieldKgHa)
                     )}
                 </div>
               )}
@@ -1132,6 +1423,9 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
                 cardBackgroundColor={cardBackgroundColor}
                 titleColor={chartTitleColor}
                 titleSize={chartTitleSize}
+                selectedId={selectedMuniCode}
+                onSelect={handleToggleMunicipalityFromChart}
+                onClearSelection={() => setSelectedMuniCode(null)}
               />
             </div>
 
@@ -1183,6 +1477,12 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
                   activeArea={compareArea}
                   municipalitiesA={compareMunisA}
                   municipalitiesB={compareMunisB}
+                  selectedMuniCode={selectedMuniCode}
+                  onSelectMunicipality={handleToggleMunicipalityFromMap}
+                  zoomToMuniTick={zoomToMuniTick}
+                  externalClassBreaks={activeClassBreaks}
+                  selectedClassIndex={selectedClassIndex}
+                  onSelectClassIndex={handleSelectLegendClass}
                   yearLabel={`${compareYearA} × ${compareYearB}`}
                   yearALabel={String(compareYearA)}
                   yearBLabel={String(compareYearB)}
@@ -1236,13 +1536,13 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
                     renderKpiCard(
                       <Scale className="w-8 h-8" />,
                       isFruitUnit ? `Produção (${qtyUnitShort})` : kpis?.prodLabel || 'Produção (t)',
-                      formatNumber(compareKpis.b.productionTons)
+                      formatNumber(compareKpisInteractive.b.productionTons)
                     )}
                   {compareShowYieldKpi &&
                     renderKpiCard(
                       <Tractor className="w-8 h-8" />,
-                      compareKpis.b.yieldLabel,
-                      formatNumber(compareKpis.b.yieldKgHa)
+                      compareKpisInteractive.b.yieldLabel,
+                      formatNumber(compareKpisInteractive.b.yieldKgHa)
                     )}
                 </div>
               )}
@@ -1256,6 +1556,9 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
                 cardBackgroundColor={cardBackgroundColor}
                 titleColor={chartTitleColor}
                 titleSize={chartTitleSize}
+                selectedId={selectedMuniCode}
+                onSelect={handleToggleMunicipalityFromChart}
+                onClearSelection={() => setSelectedMuniCode(null)}
               />
               <p
                 className="text-right text-xs font-bold pr-0.5 shrink-0 -mt-2"

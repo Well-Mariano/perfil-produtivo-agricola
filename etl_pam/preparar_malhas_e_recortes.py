@@ -322,7 +322,10 @@ def export_recortes_csv() -> Tuple[pathlib.Path, set]:
     out_df = pd.DataFrame(
         {
             "codigo_ibge": df[col_code].astype(str).str.replace(r"\D", "", regex=True).str.zfill(7),
-            "municipio": df[col_muni].astype(str).str.strip(),
+            "municipio": df[col_muni]
+                .astype(str)
+                .str.replace(r"\s*(?:[-–]\s*[A-Z]{2}|\([A-Z]{2}\))\s*$", "", regex=True)
+                .str.strip(),
             "uf": df[col_uf].astype(str).str.strip().str.upper(),
             "is_sudene": df[col_sudene].apply(is_sim),
             "is_semiarido": df[col_semi].apply(is_sim),
