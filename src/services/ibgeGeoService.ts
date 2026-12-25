@@ -2,6 +2,16 @@ import { FALLBACK_NE_GEOJSON, IBGE_UF_MAP, NORTHEAST_UF_SET } from '../data/fall
 import type { NortheastUf } from '../types/pam';
 
 const memoryCache = new Map<string, GeoJSON.FeatureCollection>();
+let geoCacheVersion = 0;
+
+/**
+ * Limpa o cache em memória de malhas e contornos (usado após atualizar um shapefile no Gerenciador)
+ * para que todos os mapas do portal carreguem imediatamente o arquivo novo sem precisar de F5.
+ */
+export function clearGeoCache(): void {
+  memoryCache.clear();
+  geoCacheVersion += 1;
+}
 
 export type TerritorialBoundaryId = 'sudene' | 'semiarido' | 'caatinga';
 
@@ -45,7 +55,15 @@ function enrichStateFeatures(fc: GeoJSON.FeatureCollection): GeoJSON.FeatureColl
 
 async function fetchJsonSafe(url: string): Promise<GeoJSON.FeatureCollection | null> {
   try {
-    const res = await fetch(url);
+    const isLocal = url.startsWith('./');
+    const finalUrl =
+      isLocal && geoCacheVersion > 0
+        ? `${url}${url.includes('?') ? '&' : '?'}v=${geoCacheVersion}`
+        : url;
+    const res = await fetch(
+      finalUrl,
+      isLocal && geoCacheVersion > 0 ? { cache: 'no-store' } : undefined
+    );
     if (!res.ok) return null;
     const json = (await res.json()) as GeoJSON.FeatureCollection;
     if (json && json.type === 'FeatureCollection' && Array.isArray(json.features)) {

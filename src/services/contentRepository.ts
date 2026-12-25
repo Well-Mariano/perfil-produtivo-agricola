@@ -219,3 +219,289 @@ export function exportContentAsJsonFile(content: SiteContent): void {
   a.click();
   URL.revokeObjectURL(url);
 }
+
+// ---------------------------------------------------------------------------
+// Gestão visual de Shapefiles e Recortes Territoriais (SUDENE Studio API)
+// ---------------------------------------------------------------------------
+
+export type GeoBoundaryId = 'sudene' | 'semiarido' | 'caatinga';
+
+export interface GeoFileInfo {
+  exists: boolean;
+  fileName: string;
+  sizeBytes: number;
+  sizeKb: number;
+  updatedAt: string | null;
+  featureCount: number;
+  polygonCount: number;
+}
+
+export interface GeoBoundaryInfo extends GeoFileInfo {
+  id: GeoBoundaryId;
+  label: string;
+  shortLabel: string;
+  color: string;
+  outFile: string;
+  zipFile: string;
+  description: string;
+  sourceZipExists: boolean;
+}
+
+export interface GeoRecortesTotals {
+  total: number;
+  nordeste: number;
+  sudene: number;
+  semiarido: number;
+  caatinga: number;
+}
+
+export interface GeoSystemStatus {
+  connected: boolean;
+  storage: 'postgresql' | 'file' | 'offline';
+  boundaries: Record<GeoBoundaryId, GeoBoundaryInfo> | null;
+  baseMeshes: {
+    brasilUfs: GeoFileInfo;
+    nordesteUfs: GeoFileInfo;
+    municipiosSudene: GeoFileInfo;
+  } | null;
+  recortes: {
+    source: 'postgresql' | 'csv' | 'none';
+    updatedAt: string | null;
+    totals: GeoRecortesTotals | null;
+    missingFromMeshCount: number;
+  } | null;
+}
+
+const MAX_UPLOAD_BYTES = 55 * 1024 * 1024;
+
+function fileToBase64(file: File): Promise<string> {
+  if (file.size > MAX_UPLOAD_BYTES) {
+    return Promise.reject(
+      new Error('Arquivo excede o limite de 55 MB. Compacte apenas os arquivos do shapefile (.shp, .shx, .dbf) ou use GeoJSON.')
+    );
+  }
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result ?? '');
+      const commaIdx = result.indexOf(',');
+      resolve(commaIdx >= 0 ? result.slice(commaIdx + 1) : result);
+    };
+    reader.onerror = () => reject(new Error('Não foi possível ler o arquivo selecionado.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+export async function fetchGeoStatus(): Promise<GeoSystemStatus> {
+  if (IS_READONLY_MODE || !API_BASE_URL) {
+    return {
+      connected: false,
+      storage: 'offline',
+      boundaries: null,
+      baseMeshes: null,
+      recortes: null,
+    };
+  }
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/geo/status`, { cache: 'no-store' });
+    if (!res.ok) {
+      return {
+        connected: false,
+        storage: 'offline',
+        boundaries: null,
+        baseMeshes: null,
+        recortes: null,
+      };
+    }
+    const data = (await res.json()) as {
+      ok?: boolean;
+      storage?: 'postgresql' | 'file';
+      boundaries?: Record<GeoBoundaryId, GeoBoundaryInfo>;
+      baseMeshes?: GeoSystemStatus['baseMeshes'];
+      recortes?: GeoSystemStatus['recortes'];
+    };
+    return {
+      connected: Boolean(data?.ok),
+      storage: data?.storage === 'postgresql' ? 'postgresql' : 'file',
+      boundaries: data?.boundaries ?? null,
+      baseMeshes: data?.baseMeshes ?? null,
+      recortes: data?.recortes ?? null,
+    };
+  } catch {
+    return {
+      connected: false,
+      storage: 'offline',
+      boundaries: null,
+      baseMeshes: null,
+      recortes: null,
+    };
+  }
+}
+
+export async function uploadBoundaryShape(params: {
+  target: GeoBoundaryId;
+  file: File;
+  tolerance?: number;
+}): Promise<{
+  result: {
+    target: GeoBoundaryId;
+    label: string;
+    outFile: string;
+    sizeKb: number;
+    featureCount: number;
+    polygonCount: number;
+    updatedAt: string;
+  };
+  status: GeoSystemStatus;
+}> {
+  if (IS_READONLY_MODE || !API_BASE_URL) {
+    throw new Error('Servidor local (npm run server) não está configurado ou ativo.');
+  }
+  const contentBase64 = await fileToBase64(params.file);
+  const res = await fetch(`${API_BASE_URL}/api/geo/boundary`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      target: params.target,
+      fileName: params.file.name,
+      contentBase64,
+      tolerance: params.tolerance ?? 0.006,
+    }),
+  });
+  const data = (await res.json().catch(() => null)) as {
+    ok?: boolean;
+    error?: string;
+    result?: {
+      target: GeoBoundaryId;
+      label: string;
+      outFile: string;
+      sizeKb: number;
+      featureCount: number;
+      polygonCount: number;
+      updatedAt: string;
+    };
+    status?: Omit<GeoSystemStatus, 'connected'>;
+  } | null;
+
+  if (!res.ok || !data?.ok || !data.result) {
+    throw new Error(data?.error || `Erro ao processar shapefile (HTTP ${res.status}).`);
+  }
+
+  return {
+    result: data.result,
+    status: {
+      connected: true,
+      storage: data.status?.storage === 'postgresql' ? 'postgresql' : 'file',
+      boundaries: data.status?.boundaries ?? null,
+      baseMeshes: data.status?.baseMeshes ?? null,
+      recortes: data.status?.recortes ?? null,
+    },
+  };
+}
+
+export async function uploadRecortesList(file: File): Promise<{
+  result: {
+    totals: GeoRecortesTotals;
+    updatedPg: boolean;
+    missingFromMeshCount: number;
+    updatedAt: string;
+  };
+  status: GeoSystemStatus;
+  content?: SiteContent;
+}> {
+  if (IS_READONLY_MODE || !API_BASE_URL) {
+    throw new Error('Servidor local (npm run server) não está configurado ou ativo.');
+  }
+  const contentBase64 = await fileToBase64(file);
+  const res = await fetch(`${API_BASE_URL}/api/geo/recortes-list`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      fileName: file.name,
+      contentBase64,
+    }),
+  });
+  const data = (await res.json().catch(() => null)) as {
+    ok?: boolean;
+    error?: string;
+    result?: {
+      totals: GeoRecortesTotals;
+      updatedPg: boolean;
+      missingFromMeshCount: number;
+      updatedAt: string;
+    };
+    status?: Omit<GeoSystemStatus, 'connected'>;
+    content?: Partial<SiteContent>;
+  } | null;
+
+  if (!res.ok || !data?.ok || !data.result) {
+    throw new Error(data?.error || `Erro ao atualizar lista de municípios (HTTP ${res.status}).`);
+  }
+
+  let refreshed: SiteContent | undefined;
+  if (data.content && Array.isArray(data.content.crops)) {
+    refreshed = normalizeLoadedContent(data.content);
+    try {
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(refreshed));
+    } catch {
+      // ignore quota errors
+    }
+  }
+
+  return {
+    result: data.result,
+    status: {
+      connected: true,
+      storage: data.status?.storage === 'postgresql' ? 'postgresql' : 'file',
+      boundaries: data.status?.boundaries ?? null,
+      baseMeshes: data.status?.baseMeshes ?? null,
+      recortes: data.status?.recortes ?? null,
+    },
+    content: refreshed,
+  };
+}
+
+export async function syncIbgeBaseMeshes(): Promise<{
+  result: {
+    brasilUfs: { count: number; sizeKb: number };
+    nordesteUfs: { count: number; sizeKb: number };
+    municipiosSudene: { count: number; sizeKb: number };
+    updatedAt: string;
+  };
+  status: GeoSystemStatus;
+}> {
+  if (IS_READONLY_MODE || !API_BASE_URL) {
+    throw new Error('Servidor local (npm run server) não está configurado ou ativo.');
+  }
+  const res = await fetch(`${API_BASE_URL}/api/geo/sync-ibge-meshes`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: '{}',
+  });
+  const data = (await res.json().catch(() => null)) as {
+    ok?: boolean;
+    error?: string;
+    result?: {
+      brasilUfs: { count: number; sizeKb: number };
+      nordesteUfs: { count: number; sizeKb: number };
+      municipiosSudene: { count: number; sizeKb: number };
+      updatedAt: string;
+    };
+    status?: Omit<GeoSystemStatus, 'connected'>;
+  } | null;
+
+  if (!res.ok || !data?.ok || !data.result) {
+    throw new Error(data?.error || `Erro ao sincronizar malhas IBGE (HTTP ${res.status}).`);
+  }
+
+  return {
+    result: data.result,
+    status: {
+      connected: true,
+      storage: data.status?.storage === 'postgresql' ? 'postgresql' : 'file',
+      boundaries: data.status?.boundaries ?? null,
+      baseMeshes: data.status?.baseMeshes ?? null,
+      recortes: data.status?.recortes ?? null,
+    },
+  };
+}

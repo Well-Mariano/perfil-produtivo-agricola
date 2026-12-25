@@ -16,8 +16,10 @@ import {
   GitCompare,
   Settings2,
   Info,
+  Map as MapIcon,
 } from 'lucide-react';
 import { useSiteContent } from '../context/ContentContext';
+import { GeoRecortesManager } from '../components/editor/GeoRecortesManager';
 import { ImageUploadControl } from '../editor/customFields';
 import { generateCropPalette } from '../utils/colorPalette';
 import { fetchAvailableDbCrops } from '../services/contentRepository';
@@ -96,6 +98,7 @@ function hydrateCropForEdit(crop: CropItem): CropItem {
 
 export const DataManagerPage: React.FC = () => {
   const { content, updateCrops, exportJson, statusMessage, clearStatus } = useSiteContent();
+  const [activeTab, setActiveTab] = useState<'culturas' | 'mapas'>('culturas');
   const [selectedId, setSelectedId] = useState<string>(content.crops[0]?.id ?? '');
   const [filterCat, setFilterCat] = useState<'all' | CropCategory>('all');
   const [dbCrops, setDbCrops] = useState<DbCropOption[]>([]);
@@ -420,6 +423,40 @@ export const DataManagerPage: React.FC = () => {
         </div>
       )}
 
+      {/* Manager Sub-Navigation Tabs */}
+      <div className="bg-white border-b border-slate-200 px-4 sm:px-6">
+        <div className="max-w-7xl mx-auto flex items-center gap-2 pt-2">
+          <button
+            type="button"
+            onClick={() => setActiveTab('culturas')}
+            className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition-colors ${
+              activeTab === 'culturas'
+                ? 'border-sudene-green text-sudene-green'
+                : 'border-transparent text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Database className="w-3.5 h-3.5" />
+            Culturas & Dados PAM ({content.crops.length})
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('mapas')}
+            className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition-colors ${
+              activeTab === 'mapas'
+                ? 'border-sudene-green text-sudene-green'
+                : 'border-transparent text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <MapIcon className="w-3.5 h-3.5" />
+            Mapas e Recortes (Shapefiles)
+          </button>
+        </div>
+      </div>
+
+      {activeTab === 'mapas' ? (
+        <GeoRecortesManager />
+      ) : (
       <div className="max-w-7xl w-full mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left List */}
         <aside className="lg:col-span-4 bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
@@ -1003,6 +1040,7 @@ export const DataManagerPage: React.FC = () => {
           ) : null}
         </section>
       </div>
+      )}
     </div>
   );
 };

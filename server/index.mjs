@@ -9,12 +9,44 @@ import {
   readSiteContentFromPg,
   saveCmsAndCropsToPg,
 } from './pgRepository.mjs';
+import {
+  getGeoStatus,
+  processBoundaryUpload,
+  processRecortesListUpload,
+  syncBaseMeshesFromIbge,
+} from './geoManager.mjs';
 
 loadEnvFile();
 
 const DATA_FILE = path.join(ROOT_DIR, 'public', 'data', 'conteudo.json');
 const PORT = Number(process.env.PORT ?? 4001);
 const DATABASE_URL = process.env.DATABASE_URL ?? '';
+const MAX_BODY_BYTES = 80 * 1024 * 1024; // 80 MB (suporta shapefiles .zip grandes em base64)
+
+function readJsonBody(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let total = 0;
+    req.on('data', (chunk) => {
+      total += chunk.length;
+      if (total > MAX_BODY_BYTES) {
+        reject(new Error('Arquivo muito grande (limite de 55 MB por envio).'));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => {
+      try {
+        const raw = Buffer.concat(chunks).toString('utf8');
+        resolve(raw ? JSON.parse(raw) : {});
+      } catch (err) {
+        reject(err);
+      }
+    });
+    req.on('error', reject);
+  });
+}
 
 const pool = DATABASE_URL ? new pg.Pool({ connectionString: DATABASE_URL }) : null;
 
@@ -33,7 +65,7 @@ async function init() {
 
 const server = http.createServer(async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, PUT, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
   if (req.method === 'OPTIONS') {
@@ -102,6 +134,90 @@ const server = http.createServer(async (req, res) => {
     } catch (err) {
       res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify({ error: 'Conteúdo ainda não publicado', detail: String(err) }));
+    }
+    return;
+  }
+
+  if (req.url === '/api/geo/status' && req.method === 'GET') {
+    try {
+      const status = await getGeoStatus(pool);
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: true, ...status }));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err instanceof Error ? err.message : String(err) }));
+    }
+    return;
+  }
+
+  if (req.url === '/api/geo/boundary' && req.method === 'POST') {
+    try {
+      const payload = await readJsonBody(req);
+      const { target, fileName, contentBase64, tolerance } = payload ?? {};
+      if (!target || !contentBase64) {
+        res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: false, error: 'Informe o recorte (target) e o arquivo.' }));
+        return;
+      }
+      const buffer = Buffer.from(String(contentBase64), 'base64');
+      const result = await processBoundaryUpload({
+        target: String(target),
+        fileName: String(fileName || 'contorno.zip'),
+        buffer,
+        tolerance: typeof tolerance === 'number' && tolerance > 0 ? tolerance : 0.006,
+      });
+      const status = await getGeoStatus(pool);
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: true, result, status }));
+    } catch (err) {
+      res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err instanceof Error ? err.message : String(err) }));
+    }
+    return;
+  }
+
+  if (req.url === '/api/geo/recortes-list' && req.method === 'POST') {
+    try {
+      const payload = await readJsonBody(req);
+      const { fileName, contentBase64 } = payload ?? {};
+      if (!contentBase64) {
+        res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: false, error: 'Nenhum arquivo de lista de municípios foi enviado.' }));
+        return;
+      }
+      const buffer = Buffer.from(String(contentBase64), 'base64');
+      const result = await processRecortesListUpload({
+        fileName: String(fileName || 'lista_municipios_area_de_interesse.xlsx'),
+        buffer,
+        pool,
+      });
+      const status = await getGeoStatus(pool);
+      const refreshedContent = pool ? await readSiteContentFromPg(pool).catch(() => null) : null;
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(
+        JSON.stringify({
+          ok: true,
+          result,
+          status,
+          content: refreshedContent && refreshedContent.crops.length > 0 ? refreshedContent : undefined,
+        })
+      );
+    } catch (err) {
+      res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err instanceof Error ? err.message : String(err) }));
+    }
+    return;
+  }
+
+  if (req.url === '/api/geo/sync-ibge-meshes' && req.method === 'POST') {
+    try {
+      const result = await syncBaseMeshesFromIbge(pool);
+      const status = await getGeoStatus(pool);
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: true, result, status }));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err instanceof Error ? err.message : String(err) }));
     }
     return;
   }

@@ -23,6 +23,7 @@ interface ContentContextValue {
   updateDashboardLayout: (layout: PuckData) => Promise<void>;
   updateCrops: (crops: CropItem[]) => Promise<void>;
   importFullContent: (newContent: SiteContent) => Promise<void>;
+  applyServerContent: (next: SiteContent, message?: string) => void;
   exportJson: () => void;
   resetToDefaults: () => void;
   clearStatus: () => void;
@@ -136,6 +137,12 @@ export const ContentProvider: React.FC<{ children: React.ReactNode }> = ({ child
     [persist]
   );
 
+  const applyServerContent = useCallback((next: SiteContent, message?: string) => {
+    setContent(next);
+    setSource('api');
+    if (message) setStatusMessage(message);
+  }, []);
+
   const exportJson = useCallback(() => {
     exportContentAsJsonFile(content);
   }, [content]);
@@ -164,6 +171,7 @@ export const ContentProvider: React.FC<{ children: React.ReactNode }> = ({ child
         updateDashboardLayout,
         updateCrops,
         importFullContent,
+        applyServerContent,
         exportJson,
         resetToDefaults,
         clearStatus,

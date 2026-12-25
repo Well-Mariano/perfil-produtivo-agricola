@@ -79,15 +79,20 @@ python etl_pam/extrair_pam_sidra.py --inicio 2014 --fim 2026
 * Verifique se alguma cultura nova entrou ou saiu do Top 10 (ex.: em 2025 entraram Graviola, Acerola, Inhame, Milho verde e Pimentão) e confira as unidades (`Toneladas` vs. `Mil frutos`).
 
 ### Passo 2 — Validar ou atualizar os recortes territoriais (Sudene, Semiárido, Caatinga e Nordeste)
-* Os shapefiles oficiais (`.zip`) e a planilha `lista_municipios_area_de_interesse.xlsx` ficam em **`etl_pam/recortes/`**.
-* Sempre que sair uma nova delimitação (ex.: novo Semiárido ou Área da SUDENE), substitua o arquivo em `etl_pam/recortes/` e rode:
-  ```powershell
-  # 1. Converte os shapefiles .zip para GeoJSONs leves em public/geo/ e regenera recortes_municipios.csv (offline)
-  python etl_pam/preparar_malhas_e_recortes.py --apenas-limites
+* **Modo visual (recomendado — sem terminal):**
+  1. Com `npm run server` e `npm run dev` ativos, abra o **Gerenciador (`/editor/dados`)** e clique na aba **Mapas e Recortes (Shapefiles)**.
+  2. Arraste ou envie o novo shapefile (`.zip` ou `.geojson`) no card correspondente (**SUDENE**, **Semiárido** ou **Caatinga**) e/ou a nova planilha `lista_municipios_area_de_interesse.xlsx` (`.xlsx` ou `.csv`).
+  3. O sistema valida as coordenadas (SIRGAS 2000 / WGS 84), converte para GeoJSON leve em `public/geo/`, atualiza o PostgreSQL (`municipios`) e exibe a prévia do contorno imediatamente.
+* **Modo terminal (alternativa via linha de comando):**
+  * Os shapefiles oficiais (`.zip`) e a planilha `lista_municipios_area_de_interesse.xlsx` ficam em **`etl_pam/recortes/`**.
+  * Substitua o arquivo em `etl_pam/recortes/` e rode:
+    ```powershell
+    # 1. Converte os shapefiles .zip para GeoJSONs leves em public/geo/ e regenera recortes_municipios.csv (offline)
+    python etl_pam/preparar_malhas_e_recortes.py --apenas-limites
 
-  # 2. Atualiza somente a tabela municipios + views no PostgreSQL em < 1s (sem reimportar a PAM!)
-  npm run db:recortes
-  ```
+    # 2. Atualiza somente a tabela municipios + views no PostgreSQL em < 1s (sem reimportar a PAM!)
+    npm run db:recortes
+    ```
   As views do PostgreSQL (`vw_pam_recortes`) recalculam automaticamente toda a série histórica para todos os anos.
 
 ### Passo 3 — Carregar os dados validados no PostgreSQL (ou gerar pacote estático)
@@ -139,4 +144,4 @@ python etl_pam/extrair_pam_sidra.py --inicio 2014 --fim 2026
   * Esse comando exporta automaticamente os dados do PostgreSQL para `public/data/` no formato rápido (`site.json` + `culturas/<id>.json`), remove todos os botões e rotas de edição (`VITE_READONLY=true`) e gera a pasta **`dist/`**.
 * **Envio para a equipe de TI do DATANE:**
   * **1ª publicação (ou após mudança de código):** envie a pasta **`dist/`** inteira.
-  * **Atualizações futuras só de dados, textos, fotos, cores ou ranking:** rode **`npm run db:export`** (ou `npm run build:publico`) e envie **somente a pasta `data/`** (`public/data/` ou `dist/data/`).
+  * **Atualizações futuras só de dados, textos, fotos, cores ou ranking:** rode **`npm run db:export`** (ou `npm run build:publico`) e envie **somente a pasta `data/`** (`public/data/` ou `dist/data/`). Se também alterou algum shapefile ou malha, envie junto a pasta **`geo/`** (`public/geo/` ou `dist/geo/`).
