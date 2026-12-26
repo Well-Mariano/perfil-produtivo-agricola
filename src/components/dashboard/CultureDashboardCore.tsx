@@ -37,6 +37,7 @@ export type DashboardColumnOrder =
 export interface DashboardHeaderConfig {
   useCropColor?: boolean;
   logoUrl?: string;
+  logoLinkUrl?: string;
   logoText?: string;
   accentColor?: string;
   headerHeightPx?: number;
@@ -209,7 +210,8 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
 
   const cropPalette = useMemo(() => generateCropPalette(accentColor), [accentColor]);
 
-  const logoUrl = header?.logoUrl || '';
+  const logoUrl = header?.logoUrl?.trim() || './logo-data-nordeste.png';
+  const logoLinkUrl = header?.logoLinkUrl?.trim() || 'https://datanordeste.sudene.gov.br/';
   const logoText = header?.logoText ?? 'DATA NORDESTE';
   const headerHeightPx = header?.headerHeightPx ?? 56;
   const titleSize = header?.titleSize ?? 34;
@@ -948,20 +950,22 @@ export const CultureDashboardCore: React.FC<CultureDashboardCoreProps> = ({
             )}
           </div>
 
-          <div className="flex items-center gap-4 text-xs sm:text-sm">
-            {logoUrl ? (
+          <div className="flex items-center gap-3 sm:gap-4 text-xs sm:text-sm">
+            <a
+              href={logoLinkUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={isEditorPreview ? (e) => e.preventDefault() : undefined}
+              title={`Acessar ${logoText || 'Data Nordeste'} (${logoLinkUrl})`}
+              aria-label={`Acessar ${logoText || 'Data Nordeste'}`}
+              className="inline-flex items-center px-2 py-1 rounded-md hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 transition-all hover:scale-[1.03] active:scale-100 shrink-0"
+            >
               <img
                 src={logoUrl}
-                alt={logoText}
-                className="h-8 max-w-[140px] object-contain hidden sm:block"
+                alt={logoText || 'Data Nordeste'}
+                className="h-7 sm:h-9 w-auto max-w-[115px] sm:max-w-[140px] object-contain drop-shadow-sm"
               />
-            ) : (
-              logoText && (
-                <span className="hidden sm:inline font-extrabold tracking-wider bg-white/15 px-3 py-1.5 rounded">
-                  {logoText}
-                </span>
-              )
-            )}
+            </a>
             {!isEditorPreview && (
               <>
                 {!IS_READONLY_MODE && (

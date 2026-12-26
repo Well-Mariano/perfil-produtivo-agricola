@@ -158,7 +158,8 @@ export const DEFAULT_DASHBOARD_LAYOUT: PuckData = {
         id: 'dashboard-core-1',
         header: {
           useCropColor: true,
-          logoUrl: '',
+          logoUrl: './logo-data-nordeste.png',
+          logoLinkUrl: 'https://datanordeste.sudene.gov.br/',
           logoText: 'DATA NORDESTE',
           accentColor: '#9A8C38',
           headerHeightPx: 56,

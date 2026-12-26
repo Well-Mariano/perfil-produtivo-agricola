@@ -129,7 +129,8 @@ export type DashboardPuckComponents = {
 export const DEFAULT_DASHBOARD_CORE_PROPS: DashboardPuckComponents['DashboardCoreBlock'] = {
   header: {
     useCropColor: true,
-    logoUrl: '',
+    logoUrl: './logo-data-nordeste.png',
+    logoLinkUrl: 'https://datanordeste.sudene.gov.br/',
     logoText: 'DATA NORDESTE',
     accentColor: '#9A8C38',
     headerHeightPx: 56,
@@ -316,7 +317,8 @@ export function createDashboardPuckConfig(
               useCropColor: createToggleField('Usar cor específica de cada cultura', true),
               accentColor: createColorField('Cor Fixa (se desativar cor por cultura)', '#9A8C38'),
               logoUrl: createImageField('Logomarca (Upload ou URL)'),
-              logoText: { type: 'text', label: 'Texto da Marca (quando sem logo)' },
+              logoLinkUrl: { type: 'text', label: 'Link da Logomarca (URL)' },
+              logoText: { type: 'text', label: 'Texto Alternativo da Marca (acessibilidade)' },
               headerHeightPx: createSliderField('Altura da Barra Superior', 44, 80, 2, 'px', 56),
               titleSize: createSliderField('Tamanho do Nome da Cultura', 22, 48, 1, 'px', 34),
               showTabOverview: createToggleField('Mostrar aba Visão Geral', true),
